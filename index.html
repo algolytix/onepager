@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4b3fd6">
+<title>OnePager</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-512.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Noto+Serif+Gujarati:wght@400;600&family=Noto+Sans+Gujarati:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=10">
+</head>
+<body>
+<div id="splash">
+  <div class="sp-mark">1</div>
+  <div class="sp-name">OnePager</div>
+  <div class="sp-by">by Algolytix</div>
+</div>
+<header class="appbar">
+  <button id="backBtn" class="iconbtn" hidden aria-label="Back">&#8592;</button>
+  <div class="brand"><span class="logo">1</span><span>OnePager</span></div>
+  <div class="actions">
+    <div class="langseg" role="group" aria-label="Language">
+      <button id="langEn" class="on">EN</button>
+      <button id="langGu">GJ</button>
+      <button id="langHi">HI</button>
+    </div>
+    <button id="searchBtn" class="iconbtn" aria-label="Search">&#9906;</button>
+    <button id="bookmarkBtn" class="iconbtn" aria-label="Saved">&#9734;</button>
+    <button id="themeBtn" class="iconbtn" aria-label="Theme">&#9789;</button>
+    <button id="aboutBtn" class="iconbtn" aria-label="About">&#9432;</button>
+  </div>
+</header>
+<div id="searchbar" hidden>
+  <input id="searchInput" type="search" placeholder="Search your library…" autocomplete="off">
+</div>
+<main id="view" class="view"></main>
+<footer class="foot">An Algolytix app · summaries written in our own words</footer>
+<script src="app.js?v=10"></script>
+</body>
+</html>
