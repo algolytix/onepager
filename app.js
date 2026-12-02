@@ -103,7 +103,7 @@ function openReminderSheet() {
     b.onclick = () => enableReminder(b.getAttribute("data-l"), close);
   });
   const off = ov.querySelector("#shOff");
-  if (off) off.onclick = () => { localStorage.setItem("op_idea_notify", "0"); close(); if (state.route === "home") renderHome(); toast("Daily reminder off"); };
+  if (off) off.onclick = () => { localStorage.setItem("op_idea_notify", "0"); close(); if (state.route === "home") renderHome(); toast("Daily reminder off"); try { if (window.__opNativeSchedule) window.__opNativeSchedule(window.__opIdea.state()); } catch (e) {} };
   ov.querySelector("#shCancel").onclick = close;
   document.body.appendChild(ov);
 }
@@ -125,6 +125,7 @@ async function enableReminder(lang, close) {
   if (close) close();
   if (state.route === "home") renderHome();
   toast("Daily idea on in " + (LANGNAME[lang] || lang) + " — sample sent");
+  try { if (window.__opNativeSchedule) window.__opNativeSchedule(window.__opIdea.state()); } catch (e) {}
 }
 function toast(msg) {
   let t = document.getElementById("op-toast");
@@ -132,6 +133,18 @@ function toast(msg) {
   t.textContent = msg; t.classList.add("show");
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2800);
 }
+
+// Stable bridge for the native (Capacitor) layer to schedule daily notifications.
+// The native side implements window.__opNativeSchedule(state) and may read window.__opIdea.
+window.__opIdea = {
+  daySeed,
+  forDate(d, lang) {
+    lang = lang || reminderLang();
+    const it = ideaForSeed(daySeed(d), lang);
+    return { title: IDEA_OF_DAY[lang] || IDEA_OF_DAY.en, body: it ? it.text : "", book: it ? it.book.title : "" };
+  },
+  state() { return { on: localStorage.getItem("op_idea_notify") === "1", lang: reminderLang() }; },
+};
 
 function tile(b) {
   const col = CAT_COLOR[b.category] || "#4b3fd6";
