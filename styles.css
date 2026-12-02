@@ -316,3 +316,9 @@ body{
 :root[data-theme="dark"] .aside .sec-h{color:#b9b2ff}
 :root[data-theme="dark"] .aside .big{color:#c7c1ff}
 :root[data-theme="dark"] .aside::after{background:linear-gradient(135deg, transparent 50%, #3a3570 50%, #2a2658 100%)}
+
+/* reminder-time picker in the Idea-of-the-Day sheet */
+.sh-time{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:14px 2px 4px}
+.sh-time label{font-size:14px; color:var(--muted)}
+.sh-time input[type=time]{border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  border-radius:10px; padding:8px 11px; font-size:15px; font-family:inherit}

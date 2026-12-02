@@ -83,6 +83,8 @@ function renderIdeaHero() {
 const LANGCODE = { en: "EN", gu: "ગુ", hi: "हि" };
 const LANGNAME = { en: "English", gu: "ગુજરાતી", hi: "हिन्दी" };
 function reminderLang() { return localStorage.getItem("op_idea_lang") || state.lang; }
+function reminderTime() { return localStorage.getItem("op_idea_time") || "08:00"; }
+function isNativeApp() { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } }
 
 function openReminderSheet() {
   const on = localStorage.getItem("op_idea_notify") === "1";
@@ -94,6 +96,7 @@ function openReminderSheet() {
     <div class="sh-sub">One idea every day. Which language should the reminder be in?</div>
     <div class="sh-langs">${["en", "gu", "hi"].map((l) =>
       `<button data-l="${l}" class="${l === cur ? "on" : ""}">${esc(LANGNAME[l])}</button>`).join("")}</div>
+    ${isNativeApp() ? `<div class="sh-time"><label for="shTime">Remind me at</label><input type="time" id="shTime" value="${reminderTime()}"></div>` : ""}
     ${on ? `<button class="sh-off" id="shOff">Turn off reminder</button>` : ""}
     <button class="sh-cancel" id="shCancel">Cancel</button>
   </div>`;
@@ -102,12 +105,32 @@ function openReminderSheet() {
   ov.querySelectorAll(".sh-langs button").forEach((b) => {
     b.onclick = () => enableReminder(b.getAttribute("data-l"), close);
   });
+  const timeInput = ov.querySelector("#shTime");
+  if (timeInput) timeInput.onchange = () => {
+    localStorage.setItem("op_idea_time", timeInput.value || "08:00");
+    if (localStorage.getItem("op_idea_notify") === "1") {
+      try { if (window.__opNativeSchedule) window.__opNativeSchedule(window.__opIdea.state()); } catch (e) {}
+      toast("Reminder time updated");
+    }
+  };
   const off = ov.querySelector("#shOff");
   if (off) off.onclick = () => { localStorage.setItem("op_idea_notify", "0"); close(); if (state.route === "home") renderHome(); toast("Daily reminder off"); try { if (window.__opNativeSchedule) window.__opNativeSchedule(window.__opIdea.state()); } catch (e) {} };
   ov.querySelector("#shCancel").onclick = close;
   document.body.appendChild(ov);
 }
 async function enableReminder(lang, close) {
+  const ti = document.getElementById("shTime");
+  if (ti && ti.value) localStorage.setItem("op_idea_time", ti.value);
+  if (isNativeApp()) {
+    // Native (Android): skip the web Notification gate; the Capacitor layer handles permission + scheduling.
+    localStorage.setItem("op_idea_notify", "1");
+    localStorage.setItem("op_idea_lang", lang);
+    if (close) close();
+    if (state.route === "home") renderHome();
+    try { if (window.__opNativeSchedule) await window.__opNativeSchedule(window.__opIdea.state()); } catch (e) {}
+    toast("Daily reminder on in " + (LANGNAME[lang] || lang) + " at " + reminderTime());
+    return;
+  }
   if (!("Notification" in window)) { toast("Notifications aren't supported here"); if (close) close(); return; }
   let perm = Notification.permission;
   if (perm !== "granted") { try { perm = await Notification.requestPermission(); } catch (e) {} }
@@ -143,7 +166,7 @@ window.__opIdea = {
     const it = ideaForSeed(daySeed(d), lang);
     return { title: IDEA_OF_DAY[lang] || IDEA_OF_DAY.en, body: it ? it.text : "", book: it ? it.book.title : "" };
   },
-  state() { return { on: localStorage.getItem("op_idea_notify") === "1", lang: reminderLang() }; },
+  state() { return { on: localStorage.getItem("op_idea_notify") === "1", lang: reminderLang(), time: reminderTime() }; },
 };
 
 function tile(b) {
