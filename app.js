@@ -37,6 +37,102 @@ function findBook(slug) {
 // recommendations the user has added to their library (shown among owned shelves)
 function addedRecs() { return recsList().filter((b) => state.added.has(b.slug)); }
 
+const IDEA_OF_DAY = { en: "Idea of the day", gu: "આજનો વિચાર", hi: "आज का विचार" };
+const BIG_LABEL = { en: "The one big thing", gu: "સૌથી મહત્ત્વની વાત", hi: "सबसे ज़रूरी बात" };
+const REMIND = { en: ["Remind me daily", "Reminder on"], gu: ["રોજ યાદ કરાવો", "રિમાઇન્ડર ચાલુ"], hi: ["रोज़ याद दिलाएँ", "रिमाइंडर चालू"] };
+
+function ideaSlots() {
+  if (state._slots) return state._slots;
+  const slots = [];
+  for (const b of state.data.books) {
+    const c = b.en; if (!c) continue;
+    if (c.one_big_thing) slots.push({ slug: b.slug, kind: "big" });
+    (c.key_ideas || []).forEach((_, i) => slots.push({ slug: b.slug, kind: "idea", idx: i }));
+  }
+  state._slots = slots; return slots;
+}
+function daySeed(d) { d = d || new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+function ideaForSeed(seed, lang) {
+  lang = lang || state.lang;
+  const slots = ideaSlots(); if (!slots.length) return null;
+  const s = slots[seed % slots.length];
+  const b = findBook(s.slug); if (!b) return null;
+  const c = (b[lang] && b[lang].overview) ? b[lang] : b.en;
+  if (s.kind === "big") return { book: b, text: c.one_big_thing || b.en.one_big_thing };
+  const k = (c.key_ideas || [])[s.idx] || (b.en.key_ideas || [])[s.idx] || {};
+  return { book: b, text: k.detail || "" };
+}
+function renderIdeaHero() {
+  const it = ideaForSeed(daySeed());
+  if (!it || !it.text) return null;
+  const on = localStorage.getItem("op_idea_notify") === "1";
+  const base = (REMIND[state.lang] || REMIND.en)[on ? 1 : 0];
+  const lbl = on ? base + " · " + (LANGCODE[reminderLang()] || "") : base;
+  const el = document.createElement("div");
+  el.className = "idea-hero";
+  el.innerHTML = `<div class="ih-top"><span class="ih-kick">${esc(IDEA_OF_DAY[state.lang] || IDEA_OF_DAY.en)}</span>
+    <button class="ih-bell${on ? " on" : ""}" id="ideaBell">${esc(lbl)}</button></div>
+    <p class="ih-text">&ldquo;${esc(it.text)}&rdquo;</p>
+    <div class="ih-from">${esc(it.book.title)} &middot; ${esc(it.book.author)}</div>`;
+  el.querySelector(".ih-text").onclick = () => openDetail(it.book.slug);
+  el.querySelector(".ih-from").onclick = () => openDetail(it.book.slug);
+  el.querySelector("#ideaBell").onclick = (e) => { e.stopPropagation(); openReminderSheet(); };
+  return el;
+}
+
+const LANGCODE = { en: "EN", gu: "ગુ", hi: "हि" };
+const LANGNAME = { en: "English", gu: "ગુજરાતી", hi: "हिन्दी" };
+function reminderLang() { return localStorage.getItem("op_idea_lang") || state.lang; }
+
+function openReminderSheet() {
+  const on = localStorage.getItem("op_idea_notify") === "1";
+  const cur = reminderLang();
+  const ov = document.createElement("div");
+  ov.className = "sheet-ov";
+  ov.innerHTML = `<div class="sheet">
+    <div class="sh-h">${esc(IDEA_OF_DAY[state.lang] || IDEA_OF_DAY.en)}</div>
+    <div class="sh-sub">One idea every day. Which language should the reminder be in?</div>
+    <div class="sh-langs">${["en", "gu", "hi"].map((l) =>
+      `<button data-l="${l}" class="${l === cur ? "on" : ""}">${esc(LANGNAME[l])}</button>`).join("")}</div>
+    ${on ? `<button class="sh-off" id="shOff">Turn off reminder</button>` : ""}
+    <button class="sh-cancel" id="shCancel">Cancel</button>
+  </div>`;
+  const close = () => ov.remove();
+  ov.onclick = (e) => { if (e.target === ov) close(); };
+  ov.querySelectorAll(".sh-langs button").forEach((b) => {
+    b.onclick = () => enableReminder(b.getAttribute("data-l"), close);
+  });
+  const off = ov.querySelector("#shOff");
+  if (off) off.onclick = () => { localStorage.setItem("op_idea_notify", "0"); close(); if (state.route === "home") renderHome(); toast("Daily reminder off"); };
+  ov.querySelector("#shCancel").onclick = close;
+  document.body.appendChild(ov);
+}
+async function enableReminder(lang, close) {
+  if (!("Notification" in window)) { toast("Notifications aren't supported here"); if (close) close(); return; }
+  let perm = Notification.permission;
+  if (perm !== "granted") { try { perm = await Notification.requestPermission(); } catch (e) {} }
+  if (perm !== "granted") { toast("Allow notifications to get the daily idea"); if (close) close(); return; }
+  localStorage.setItem("op_idea_notify", "1");
+  localStorage.setItem("op_idea_lang", lang);
+  const it = ideaForSeed(daySeed(), lang);
+  const title = IDEA_OF_DAY[lang] || IDEA_OF_DAY.en;
+  const body = it ? (it.text.length > 140 ? it.text.slice(0, 137) + "…" : it.text) : "";
+  try {
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.ready;
+    if (reg && reg.showNotification) reg.showNotification(title, { body, tag: "idea-of-day", icon: "icons/icon-512.jpg", badge: "icons/icon-512.jpg", lang });
+    else new Notification(title, { body, lang });
+  } catch (e) { try { new Notification(title, { body }); } catch (_) {} }
+  if (close) close();
+  if (state.route === "home") renderHome();
+  toast("Daily idea on in " + (LANGNAME[lang] || lang) + " — sample sent");
+}
+function toast(msg) {
+  let t = document.getElementById("op-toast");
+  if (!t) { t = document.createElement("div"); t.id = "op-toast"; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
 function tile(b) {
   const col = CAT_COLOR[b.category] || "#4b3fd6";
   return `<div class="tile" style="background:linear-gradient(160deg,${col},${darker(col)})">
@@ -96,6 +192,8 @@ function catStrip() {
 
 function renderHome() {
   state.route = "home";
+  setBack(false);
+  clearReadBar();
   const d = state.data;
   const frag = document.createDocumentFragment();
   frag.appendChild(catStrip());
@@ -108,6 +206,8 @@ function renderHome() {
     hero.className = "count-hero";
     hero.innerHTML = `<div class="big-n">${d.count}</div><p>books · ${d.full_en} full summaries · tap any cover</p>`;
     frag.appendChild(hero);
+    const ih = renderIdeaHero();
+    if (ih) frag.appendChild(ih);
   }
 
   for (const cat of cats) {
@@ -243,7 +343,7 @@ function renderAbout() {
     <h2>OnePager</h2>
     <div class="algo-by">${falconImg("")}<span>by <b>ALGOLYTIX</b></span></div>
     <p>${esc(d.tagline)}. A personal reading digest — each book distilled to a single page,
-       in English, ગુજરાતી and हिन्दी, written in our own words (never the books' own text).</p>
+       in English, ગુજરાતી and हिन्दी, written in our own words.</p>
     <div class="stats">
       <div class="stat"><b>${d.count}</b><span>books</span></div>
       <div class="stat"><b>${d.full_en}</b><span>summaries</span></div>
@@ -367,7 +467,39 @@ function renderDetail() {
   };
   const ab = $("#addBtn");
   if (ab) ab.onclick = () => { toggleAdded(b.slug); renderDetail(); };
+  setupReadBar(b);
   window.scrollTo(0, 0);
+}
+
+function clearReadBar() {
+  if (state._readScroll) { window.removeEventListener("scroll", state._readScroll); state._readScroll = null; }
+}
+function setupReadBar(b) {
+  clearReadBar();
+  const detail = document.querySelector(".detail");
+  if (!detail) return;
+  const ap = document.querySelector(".appbar");
+  const apH = ap ? ap.offsetHeight : 56;
+  const bar = document.createElement("div");
+  bar.className = "read-bar";
+  bar.style.top = apH + "px";
+  bar.innerHTML = `<span class="rb-t">${esc(b.title)}</span><span class="rb-a">${esc(b.author)}</span>`;
+  bar.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  detail.appendChild(bar);
+  const title = detail.querySelector(".d-title");
+  if (!title) return;
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      bar.classList.toggle("show", title.getBoundingClientRect().bottom <= apH);
+      ticking = false;
+    });
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  state._readScroll = onScroll;
+  onScroll();
 }
 
 function setBack(on) {

@@ -1,4 +1,4 @@
-const CACHE = "onepager-v11";
+const CACHE = "onepager-v17";
 const CORE = [
   "./", "./index.html", "./styles.css", "./app.js",
   "./manifest.webmanifest", "./data/books.json", "./icons/icon-512.jpg",
@@ -14,6 +14,14 @@ self.addEventListener("activate", (e) => {
       Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: "window" }).then((cl) => {
+    for (const c of cl) { if ("focus" in c) return c.focus(); }
+    if (clients.openWindow) return clients.openWindow("./");
+  }));
 });
 
 self.addEventListener("fetch", (e) => {
