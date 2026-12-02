@@ -14,6 +14,7 @@ const state = {
   data: null,
   lang: localStorage.getItem("op_lang") || "en",
   theme: localStorage.getItem("op_theme") || "light",
+  fontSize: localStorage.getItem("op_fs") || "m",
   saved: new Set(JSON.parse(localStorage.getItem("op_saved") || "[]")),
   added: new Set(JSON.parse(localStorage.getItem("op_added") || "[]")),
   route: "home",
@@ -403,6 +404,15 @@ function applyTheme() {
   void tc;
 }
 
+function setFontSize(s) { state.fontSize = s; localStorage.setItem("op_fs", s); applyFontSize(); }
+function applyFontSize() {
+  document.documentElement.setAttribute("data-fs", state.fontSize);
+  for (const [id, s] of [["fsS", "s"], ["fsM", "m"], ["fsL", "l"]]) {
+    const btn = document.getElementById(id);
+    if (btn) btn.classList.toggle("on", state.fontSize === s);
+  }
+}
+
 function wireChrome() {
   $("#backBtn").onclick = goBack;
   $("#themeBtn").onclick = () => {
@@ -412,6 +422,9 @@ function wireChrome() {
   $("#langEn").onclick = () => setLang("en");
   $("#langGu").onclick = () => setLang("gu");
   $("#langHi").onclick = () => setLang("hi");
+  $("#fsS").onclick = () => setFontSize("s");
+  $("#fsM").onclick = () => setFontSize("m");
+  $("#fsL").onclick = () => setFontSize("l");
   $("#bookmarkBtn").onclick = () => { setBack(false); openSearchBar(false); state.catFilter = null; renderBookmarks(); };
   $("#aboutBtn").onclick = () => { setBack(false); openSearchBar(false); renderAbout(); };
   $("#searchBtn").onclick = () => {
@@ -432,7 +445,7 @@ function hideSplash() {
 }
 
 async function init() {
-  applyTheme(); syncLangSeg(); wireChrome();
+  applyTheme(); applyFontSize(); syncLangSeg(); wireChrome();
   try {
     const res = await fetch("data/books.json");
     state.data = await res.json();

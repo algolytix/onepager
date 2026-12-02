@@ -191,6 +191,29 @@ body{
   letter-spacing:.4px; padding:5px 10px; border-radius:999px; cursor:pointer; line-height:1}
 .langseg button.on{background:#fff; color:var(--indigo)}
 
+/* text-size control (three A's) */
+.fsseg{display:inline-flex; align-items:baseline; background:rgba(255,255,255,.14); border-radius:999px; padding:2px 3px; margin-left:2px}
+.fsseg button{border:0; background:transparent; color:#fff; font-weight:700; line-height:1; padding:3px 6px; border-radius:999px; cursor:pointer; font-family:"Noto Serif",serif}
+.fsseg button.fa-s{font-size:10.5px}
+.fsseg button.fa-m{font-size:13px}
+.fsseg button.fa-l{font-size:16px}
+.fsseg button.on{background:#fff; color:var(--indigo)}
+
+/* reading-text scaling, driven by the control; only the one-pager body scales */
+:root{--fs:1}
+:root[data-fs="s"]{--fs:.9}
+:root[data-fs="l"]{--fs:1.22}
+.detail .tagline{font-size:calc(17px*var(--fs))}
+.detail .overview{font-size:calc(15px*var(--fs))}
+.detail .idea h4{font-size:calc(15px*var(--fs))}
+.detail .idea p{font-size:calc(14px*var(--fs))}
+.detail .sec-h{font-size:calc(12px*var(--fs))}
+.detail .chip{font-size:calc(12px*var(--fs))}
+.detail .impl li{font-size:calc(14.5px*var(--fs))}
+.detail .aside > p{font-size:calc(15px*var(--fs))}
+.detail .big{font-size:calc(15px*var(--fs))}
+.detail .verify{font-size:calc(14px*var(--fs))}
+
 .catstrip{position:sticky; top:54px; z-index:18; display:flex; gap:7px; overflow-x:auto;
   -webkit-overflow-scrolling:touch; scrollbar-width:none; background:var(--bg);
   margin:-14px -14px 8px; padding:10px 14px; border-bottom:1px solid var(--line)}
