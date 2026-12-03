@@ -376,24 +376,28 @@ function renderAbout() {
   const mail = feedbackHref();
   const initials = FEEDBACK_NAME.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
   view.innerHTML = `<div class="about">
-    <div class="mark"><img src="icons/algolytix-falcon-white.svg" alt=""></div>
-    <h2>OnePager</h2>
-    <div class="algo-by">${falconImg("")}<span>by <b>ALGOLYTIX</b></span></div>
-    <p>${esc(d.tagline)}. A personal reading digest — each book distilled to a single page,
-       in English, ગુજરાતી and हिन्दी, written in our own words.</p>
-    <div class="stats">
-      <div class="stat"><b>${d.count}</b><span>books</span></div>
-      <div class="stat"><b>${d.full_en}</b><span>summaries</span></div>
-      <div class="stat"><b>3</b><span>languages</span></div>
+    <div class="about-hero">
+      <div class="ah-tile"><img src="icons/algolytix-falcon-white.svg" alt=""></div>
+      <h2>OnePager</h2>
+      <div class="ah-by">by Algolytix</div>
     </div>
-    <a class="creator" href="${mail}">
-      <span class="av">${esc(initials)}</span>
-      <span class="ctext"><b>${esc(FEEDBACK_NAME)}</b><small>Creator &middot; Algolytix</small></span>
-      <span class="cmail"><i-mail>&#9993;</i-mail></span>
-    </a>
-    <a class="fbk" href="${mail}"><span>&#9993;</span> Send feedback</a>
-    <p class="brand-note">Questions or ideas? Tap <b>Send feedback</b> — it opens your mail app, addressed to me. Made with love for family.</p>
-    <div class="algo-stamp">${falconImg("sm")}<span>An <b>Algolytix</b> app &middot; v1.0</span></div>
+    <div class="about-body">
+      <p>400+ books, one page each. A personal reading digest — each book distilled to a single page,
+         in English, ગુજરાતી and हिन्दी, written in our own words.</p>
+      <div class="stats">
+        <div class="stat"><b>${d.count}</b><span>books</span></div>
+        <div class="stat"><b>${d.full_en}</b><span>summaries</span></div>
+        <div class="stat"><b>3</b><span>languages</span></div>
+      </div>
+      <a class="creator" href="${mail}">
+        <span class="av">${esc(initials)}</span>
+        <span class="ctext"><b>${esc(FEEDBACK_NAME)}</b><small>Creator &middot; Algolytix</small></span>
+        <span class="cmail"><i-mail>&#9993;</i-mail></span>
+      </a>
+      <a class="fbk" href="${mail}"><span>&#9993;</span> Send feedback</a>
+      <p class="brand-note">Questions or ideas? Tap <b>Send feedback</b> — it opens your mail app, addressed to me. Made with love for family and friends.</p>
+      <div class="algo-stamp"><span>An <b>Algolytix</b> app &middot; v1.0</span></div>
+    </div>
   </div>`;
   window.scrollTo(0, 0);
 }

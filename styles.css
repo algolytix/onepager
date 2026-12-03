@@ -207,14 +207,16 @@ body{
 .sp-name{font-family:"Noto Serif",serif; font-size:31px; font-weight:600; letter-spacing:.3px}
 .sp-by{font-size:12px; opacity:.85; letter-spacing:2.5px; text-transform:uppercase; margin-top:4px}
 
-.about{max-width:420px; margin:0 auto; text-align:center; padding:24px 10px}
-.about .mark{width:74px; height:74px; margin:0 auto 14px; display:grid; place-items:center;
-  background:var(--indigo); border-radius:16px}
-.about .mark img{height:52px; width:auto; display:block}
-.about h2{font-family:"Noto Serif",serif; font-size:25px; margin:0 0 3px}
-.about .by{color:var(--indigo); font-weight:600; letter-spacing:1.5px; font-size:12px; text-transform:uppercase}
-:root[data-theme="dark"] .about .by{color:#b9b2ff}
-.about p{color:var(--muted); font-size:14.5px; margin:16px 4px; line-height:1.6}
+.about{max-width:none; margin:0; text-align:center; padding:0}
+.about-hero{background:linear-gradient(160deg,#5848e0 0%,#4b3fd6 55%,#3d32bd 100%); color:#fff;
+  padding:32px 16px 28px; border-radius:0 0 24px 24px}
+.ah-tile{width:86px; height:86px; margin:0 auto 14px; display:grid; place-items:center;
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); border-radius:22px}
+.ah-tile img{height:50px; width:auto; display:block}
+.about-hero h2{font-family:"Noto Serif",serif; font-size:27px; margin:0 0 7px; color:#fff}
+.ah-by{font-size:11px; font-weight:600; letter-spacing:.28em; opacity:.82; text-transform:uppercase}
+.about-body{max-width:420px; margin:0 auto; padding:22px 14px 30px}
+.about-body > p{color:var(--muted); font-size:14.5px; margin:4px 4px 0; line-height:1.6}
 .about .stats{display:flex; justify-content:center; gap:22px; margin:20px 0}
 .about .stat b{display:block; font-family:"Noto Serif",serif; font-size:23px; color:var(--ink)}
 .about .stat span{font-size:12px; color:var(--muted)}
@@ -292,10 +294,6 @@ body{
 .falcon-d{display:none}
 :root[data-theme="dark"] .falcon-l{display:none}
 :root[data-theme="dark"] .falcon-d{display:inline-block}
-.algo-by{display:inline-flex; align-items:center; gap:9px; margin-top:8px}
-.algo-by span{font-size:12px; letter-spacing:1.5px; color:var(--muted)}
-.algo-by b{color:var(--indigo); font-weight:600; letter-spacing:2px}
-:root[data-theme="dark"] .algo-by b{color:#b9b2ff}
 .creator{display:flex; align-items:center; gap:12px; text-align:left; margin:24px auto 0; max-width:330px;
   background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px;
   box-shadow:var(--shadow); text-decoration:none; color:var(--ink)}
