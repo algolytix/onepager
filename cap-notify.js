@@ -42,10 +42,13 @@
         var c = (window.__opIdea && window.__opIdea.forDate(d, lang)) || null;
         if (!c || !c.body) continue;
         var body = c.body.length > 170 ? c.body.slice(0, 167) + "…" : c.body;
+        var ntitle = c.title || "Idea of the day";
+        if (c.book) ntitle = ntitle + " · " + c.book;   // e.g. "આજનો વિચાર · Atomic Habits"
         notifs.push({
           id: ID_BASE + i,
-          title: c.title || "Idea of the day",
+          title: ntitle,
           body: body,
+          smallIcon: "ic_stat_onepager",
           schedule: { at: d, allowWhileIdle: true }
         });
       }
