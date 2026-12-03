@@ -376,7 +376,7 @@ function renderAbout() {
   const mail = feedbackHref();
   const initials = FEEDBACK_NAME.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
   view.innerHTML = `<div class="about">
-    <div class="mark">1</div>
+    <div class="mark"><img src="icons/algolytix-falcon-white.svg" alt=""></div>
     <h2>OnePager</h2>
     <div class="algo-by">${falconImg("")}<span>by <b>ALGOLYTIX</b></span></div>
     <p>${esc(d.tagline)}. A personal reading digest — each book distilled to a single page,

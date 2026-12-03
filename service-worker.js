@@ -1,7 +1,8 @@
-const CACHE = "onepager-v21";
+const CACHE = "onepager-v22";
 const CORE = [
   "./", "./index.html", "./styles.css", "./app.js", "./cap-notify.js",
   "./manifest.webmanifest", "./data/books.json", "./icons/icon-512.jpg",
+  "./icons/algolytix-falcon-white.svg", "./icons/algolytix-falcon.svg",
 ];
 
 self.addEventListener("install", (e) => {
