@@ -49,6 +49,7 @@
           title: ntitle,
           body: body,
           smallIcon: "ic_stat_onepager",
+          largeIcon: "ic_notify_large",
           schedule: { at: d, allowWhileIdle: true }
         });
       }

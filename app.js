@@ -2,6 +2,7 @@
 
 const CAT_COLOR = {
   "Mindset & Psychology": "#4b3fd6",
+  "Thinking & Decision-Making": "#276b7a",
   "Focus & Discipline": "#c0502a",
   "Habits & Productivity": "#0f8e6c",
   "Money & Wealth": "#b4810f",
