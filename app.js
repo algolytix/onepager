@@ -213,7 +213,7 @@ function tile(b) {
 
 function coverInner(b) {
   const saved = state.saved.has(b.slug) ? '<div class="star">&#9733;</div>' : "";
-  const stub = !b.en ? '<div class="badge">verify</div>' : "";
+  const stub = !b.en ? (b.cover ? '<div class="badge">verify</div>' : '<div class="badge badge-low">verify</div>') : "";
   const ctx = b.tag === "context" ? '<div class="badge ctx">context</div>' : "";
   const img = b.cover ? `<img loading="lazy" src="${esc(b.cover)}" alt="">` : tile(b);
   return img + saved + stub + ctx;

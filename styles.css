@@ -121,9 +121,9 @@ body{
 .tile.tl-b .tl-falc{width:58%; top:50%; transform:translate(-50%,-50%); opacity:.2}
 .tile.tl-d .tl-falc{width:54%; bottom:7%; transform:translateX(-50%); opacity:.2}
 .tile .rule, .tile .tt, .tile .ta, .tile .wm{position:relative; z-index:1}
-.tile.tl-d{justify-content:flex-end}
+.tile.tl-d{justify-content:flex-start}
 .tile.tl-d .tt{margin-top:0}
-.tile.tl-d .ta{margin-top:3px}
+.tile.tl-d .ta{margin-top:3px; margin-bottom:0}
 .tile{
   width:100%; height:100%; padding:10px 9px; display:flex; flex-direction:column; color:#fff;
   position:relative; overflow:hidden;
@@ -356,6 +356,7 @@ body{
 :root[data-theme="dark"] .catchip.sci{color:#b4aaff}
 
 .badge.ctx{background:rgba(75,63,214,.85); color:#fff}
+.badge.badge-low{top:auto; bottom:6px}
 
 .sci-banner{display:flex; align-items:center; gap:12px; cursor:pointer;
   background:linear-gradient(135deg,#5b4be3,#4b3fd6 60%,#4335c4); color:#fff;
