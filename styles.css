@@ -117,8 +117,8 @@ body{
 
 /* branded no-cover tiles: white falcon watermark on hero-purple */
 .tile .tl-falc{position:absolute; left:50%; pointer-events:none; z-index:0}
-.tile.tl-b .tl-falc{width:74%; top:46%; transform:translate(-50%,-50%); opacity:.16}
-.tile.tl-d .tl-falc{width:66%; bottom:-6%; transform:translateX(-50%); opacity:.14}
+.tile.tl-b .tl-falc{width:62%; top:50%; transform:translate(-50%,-50%); opacity:.24}
+.tile.tl-d .tl-falc{width:60%; bottom:4%; transform:translateX(-50%); opacity:.22}
 .tile .rule, .tile .tt, .tile .ta, .tile .wm{position:relative; z-index:1}
 .tile.tl-d{justify-content:flex-end}
 .tile.tl-d .tt{margin-top:0}
