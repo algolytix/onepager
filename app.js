@@ -9,7 +9,24 @@ const CAT_COLOR = {
   "Communication & Influence": "#1d6fa5",
   "Stoicism & Philosophy": "#5b5170",
   "Spirituality, Health & Purpose": "#7a3ea8",
+  "The Science of Selling": "#107a86",
 };
+
+// "The Science of Selling" shelf: a research vs in-practice toggle shelf.
+const SCI_CAT = "The Science of Selling";
+const SCI_SUB = "the evidence behind the pitch";
+// In-Practice = method books that already live in the library (cross-linked, not duplicated).
+const SCI_PRACTICE = ["never-split-the-difference", "how-to-win-friends-influence-people"];
+// Method books that join In-Practice once the dedicated Sales & Marketing shelf lands.
+const SCI_COMING = [
+  "SPIN Selling — Neil Rackham",
+  "The Challenger Sale — Dixon & Adamson",
+  "Influence — Robert Cialdini",
+  "Pre-Suasion — Robert Cialdini",
+  "Gap Selling — Keenan",
+  "To Sell Is Human — Daniel Pink",
+  "Made to Stick — Chip & Dan Heath",
+];
 
 const state = {
   data: null,
@@ -21,6 +38,7 @@ const state = {
   route: "home",
   query: "",
   catFilter: null,
+  sciTab: "research",
 };
 
 const $ = (s) => document.querySelector(s);
@@ -183,8 +201,9 @@ function tile(b) {
 function coverInner(b) {
   const saved = state.saved.has(b.slug) ? '<div class="star">&#9733;</div>' : "";
   const stub = !b.en ? '<div class="badge">verify</div>' : "";
+  const ctx = b.tag === "context" ? '<div class="badge ctx">context</div>' : "";
   const img = b.cover ? `<img loading="lazy" src="${esc(b.cover)}" alt="">` : tile(b);
-  return img + saved + stub;
+  return img + saved + stub + ctx;
 }
 
 function card(b) {
@@ -220,11 +239,19 @@ function catStrip() {
       () => { state.catFilter = cat; setBack(false); openSearchBar(false); renderHome(); });
     strip.appendChild(b);
   }
+  if (scienceCards().length) {
+    strip.appendChild(chip(`&#128300; Science of Selling`, state.route === "science",
+      () => { setBack(false); openSearchBar(false); state.catFilter = null; renderScience(); }, "sci"));
+  }
   if (recsList().length) {
     strip.appendChild(chip(`&#10022; Recommended`, state.route === "recs",
       () => { setBack(false); openSearchBar(false); renderRecs(); }, "rec"));
   }
   return strip;
+}
+
+function scienceCards() {
+  return (state.data && state.data.books || []).filter((b) => b.category === SCI_CAT);
 }
 
 function renderHome() {
@@ -245,6 +272,16 @@ function renderHome() {
     frag.appendChild(hero);
     const ih = renderIdeaHero();
     if (ih) frag.appendChild(ih);
+    if (scienceCards().length) {
+      const sb = document.createElement("div");
+      sb.className = "sci-banner";
+      sb.innerHTML = `<div class="sb-emoji">&#128300;</div>
+        <div class="sb-c"><div class="sb-t">${esc(SCI_CAT)}</div>
+          <div class="sb-s">${esc(SCI_SUB)} &middot; ${scienceCards().length} research cards</div></div>
+        <div class="sb-go">&#8594;</div>`;
+      sb.onclick = () => { state.sciTab = "research"; setBack(false); openSearchBar(false); renderScience(); };
+      frag.appendChild(sb);
+    }
   }
 
   for (const cat of cats) {
@@ -320,6 +357,61 @@ function renderRecs() {
     books.forEach((b) => grid.appendChild(recCard(b)));
     sec.appendChild(grid);
     frag.appendChild(sec);
+  }
+  view.replaceChildren(frag);
+  window.scrollTo(0, 0);
+}
+
+function renderScience() {
+  state.route = "science";
+  setBack(false);
+  clearReadBar();
+  const tab = state.sciTab === "practice" ? "practice" : "research";
+  const frag = document.createDocumentFragment();
+  frag.appendChild(catStrip());
+
+  const hero = document.createElement("div");
+  hero.className = "sci-hero";
+  hero.innerHTML = `<div class="sci-emoji">&#128300;</div>
+    <h2>${esc(SCI_CAT)}</h2>
+    <p class="sci-sub">${esc(SCI_SUB)}</p>`;
+  frag.appendChild(hero);
+
+  const seg = document.createElement("div");
+  seg.className = "sci-seg";
+  seg.innerHTML = `<button class="ss-btn${tab === "research" ? " on" : ""}" data-t="research">The Research</button>
+    <button class="ss-btn${tab === "practice" ? " on" : ""}" data-t="practice">In Practice</button>`;
+  seg.querySelectorAll(".ss-btn").forEach((b) => {
+    b.onclick = () => { state.sciTab = b.dataset.t; renderScience(); };
+  });
+  frag.appendChild(seg);
+
+  const intro = document.createElement("p");
+  intro.className = "sci-intro";
+
+  if (tab === "research") {
+    const cards = scienceCards();
+    intro.textContent = `${cards.length} research cards — each a real study or idea from the science of selling, distilled to one honest page.`;
+    frag.appendChild(intro);
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    cards.forEach((b) => grid.appendChild(card(b)));
+    frag.appendChild(grid);
+  } else {
+    intro.textContent = "The method-defining books that put the research to work — cross-linked to the one-pagers already in your library.";
+    frag.appendChild(intro);
+    const books = SCI_PRACTICE.map((s) => findBook(s)).filter(Boolean);
+    if (books.length) {
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      books.forEach((b) => grid.appendChild(card(b)));
+      frag.appendChild(grid);
+    }
+    const coming = document.createElement("div");
+    coming.className = "sci-coming";
+    coming.innerHTML = `<div class="sc-h">More arriving with the Sales &amp; Marketing shelf</div>
+      <ul>${SCI_COMING.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+    frag.appendChild(coming);
   }
   view.replaceChildren(frag);
   window.scrollTo(0, 0);
@@ -415,10 +507,11 @@ function openDetail(slug) {
 
 const SCRIPT = { en: "", gu: " gu", hi: " hi" };
 const LABELS = {
-  en: { key: "Key ideas", impl: "What to implement", who: "Suggested for whom", big: "The one big thing" },
-  gu: { key: "મુખ્ય વિચારો", impl: "અમલમાં મૂકવા જેવું", who: "કોના માટે", big: "સૌથી મહત્ત્વની વાત" },
-  hi: { key: "मुख्य विचार", impl: "क्या अमल में लाएँ", who: "किसके लिए", big: "सबसे ज़रूरी बात" },
+  en: { key: "Key ideas", impl: "What to implement", who: "Suggested for whom", big: "The one big thing", src: "Source" },
+  gu: { key: "મુખ્ય વિચારો", impl: "અમલમાં મૂકવા જેવું", who: "કોના માટે", big: "સૌથી મહત્ત્વની વાત", src: "સ્રોત" },
+  hi: { key: "मुख्य विचार", impl: "क्या अमल में लाएँ", who: "किसके लिए", big: "सबसे ज़रूरी बात", src: "स्रोत" },
 };
+const CONTEXT = { en: "Context", gu: "સંદર્ભ", hi: "संदर्भ" };
 const LANG_NOTE = {
   gu: "આ પુસ્તકનો ગુજરાતી સારાંશ હજી તૈયાર નથી — અત્યારે English માં બતાવ્યું છે.",
   hi: "इस पुस्तक का हिन्दी सारांश अभी तैयार नहीं है — फ़िलहाल English में दिखाया गया है।",
@@ -441,6 +534,8 @@ function renderDetail() {
   const saveOn = state.saved.has(b.slug);
   const isRec = !!b.recommended;
   const inLib = state.added.has(b.slug);
+  const ctxTag = b.tag === "context" ? `<span class="d-tag">${esc(CONTEXT[lang] || CONTEXT.en)}</span>` : "";
+  const srcBlock = b.source ? `<div class="d-source"><span class="ds-k">${esc(lab.src)}</span> ${esc(b.source)}</div>` : "";
 
   let body;
   if (!c) {
@@ -493,13 +588,14 @@ function renderDetail() {
       <div class="d-head">
         <div class="d-title">${esc(b.title)}</div>
         <div class="d-auth">${esc(b.author)}</div>
-        <span class="d-cat" style="background:${col}">${esc(b.category)}</span>
+        <div class="d-tags"><span class="d-cat" style="background:${col}">${esc(b.category)}</span>${ctxTag}</div>
       </div>
     </div>
     ${recBanner}
     <div class="d-actions">${actions}</div>
     ${guNote}
-    ${body}`;
+    ${body}
+    ${srcBlock}`;
   view.replaceChildren(wrap);
 
   const sb = $("#saveBtn");
@@ -555,6 +651,7 @@ function goBack() {
   if (state.prevRoute === "search") { openSearchBar(true); renderSearch(); }
   else if (state.prevRoute === "bookmarks") renderBookmarks();
   else if (state.prevRoute === "recs") renderRecs();
+  else if (state.prevRoute === "science") renderScience();
   else renderHome();
 }
 
@@ -572,7 +669,7 @@ function updateLangUI() {
   if (m) m.querySelectorAll(".op-row").forEach((r) => r.classList.toggle("on", r.dataset.l === state.lang));
 }
 function rerenderCurrent() {
-  ({ home: renderHome, recs: renderRecs, search: renderSearch, bookmarks: renderBookmarks, about: renderAbout, detail: renderDetail }[state.route] || renderHome)();
+  ({ home: renderHome, recs: renderRecs, science: renderScience, search: renderSearch, bookmarks: renderBookmarks, about: renderAbout, detail: renderDetail }[state.route] || renderHome)();
 }
 
 function applyTheme() {

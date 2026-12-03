@@ -340,3 +340,48 @@ body{
 .sh-time label{font-size:14px; color:var(--muted)}
 .sh-time input[type=time]{border:1px solid var(--line); background:var(--surface); color:var(--ink);
   border-radius:10px; padding:8px 11px; font-size:15px; font-family:inherit}
+
+/* ===== The Science of Selling shelf ===== */
+.catchip.sci{color:#0c6f79; border-color:color-mix(in srgb,#107a86 50%,var(--line))}
+:root[data-theme="dark"] .catchip.sci{color:#6fd6df}
+
+.badge.ctx{background:rgba(16,122,134,.85); color:#fff}
+
+.sci-banner{display:flex; align-items:center; gap:12px; cursor:pointer;
+  background:linear-gradient(135deg,#0f7b86,#0b5f73); color:#fff;
+  border-radius:14px; padding:13px 15px; margin:2px 0 18px; box-shadow:var(--shadow)}
+.sci-banner .sb-emoji{font-size:22px; line-height:1}
+.sci-banner .sb-c{flex:1; min-width:0}
+.sci-banner .sb-t{font-weight:700; font-size:15px}
+.sci-banner .sb-s{font-size:12px; opacity:.86; margin-top:1px}
+.sci-banner .sb-go{font-size:20px; opacity:.9}
+
+.sci-hero{text-align:center; padding:10px 6px 12px}
+.sci-hero .sci-emoji{font-size:30px}
+.sci-hero h2{margin:6px 0 2px; font-size:21px; color:var(--ink)}
+.sci-hero .sci-sub{color:var(--muted); font-size:13px; font-style:italic; margin:0}
+
+.sci-seg{display:flex; gap:4px; background:var(--surface); border:1px solid var(--line);
+  border-radius:999px; padding:4px; margin:4px auto 14px; max-width:320px}
+.sci-seg .ss-btn{flex:1; border:0; background:transparent; color:var(--muted);
+  font-size:13px; font-weight:600; padding:8px 10px; border-radius:999px; cursor:pointer; font-family:inherit}
+.sci-seg .ss-btn.on{background:#107a86; color:#fff}
+
+.sci-intro{color:var(--muted); font-size:12.5px; text-align:center; margin:0 4px 14px; line-height:1.5}
+
+.sci-coming{margin-top:18px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px}
+.sci-coming .sc-h{font-size:12px; font-weight:700; color:var(--muted);
+  text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px}
+.sci-coming ul{margin:0; padding-left:18px}
+.sci-coming li{font-size:13px; color:var(--ink); margin:4px 0; opacity:.82}
+
+/* detail: category + context tag row, and source line */
+.d-tags{display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:8px}
+.d-tags .d-cat{margin-top:0}
+.d-tag{display:inline-block; font-size:11px; padding:3px 9px; border-radius:20px;
+  background:color-mix(in srgb,#107a86 16%,var(--surface)); color:#0c6f79;
+  border:1px solid color-mix(in srgb,#107a86 40%,var(--line))}
+:root[data-theme="dark"] .d-tag{color:#7fe0e9}
+.d-source{margin-top:18px; padding:11px 13px; background:var(--surface); border:1px solid var(--line);
+  border-left:3px solid #107a86; border-radius:8px; font-size:12px; color:var(--muted); line-height:1.5}
+.d-source .ds-k{font-weight:700; color:var(--ink); margin-right:4px}
