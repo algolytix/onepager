@@ -9,24 +9,20 @@ const CAT_COLOR = {
   "Communication & Influence": "#1d6fa5",
   "Stoicism & Philosophy": "#5b5170",
   "Spirituality, Health & Purpose": "#7a3ea8",
+  "Sales & Marketing": "#a83e63",
   "The Science of Selling": "#107a86",
 };
 
 // "The Science of Selling" shelf: a research vs in-practice toggle shelf.
 const SCI_CAT = "The Science of Selling";
 const SCI_SUB = "the evidence behind the pitch";
-// In-Practice = method books that already live in the library (cross-linked, not duplicated).
-const SCI_PRACTICE = ["never-split-the-difference", "how-to-win-friends-influence-people"];
-// Method books that join In-Practice once the dedicated Sales & Marketing shelf lands.
-const SCI_COMING = [
-  "SPIN Selling — Neil Rackham",
-  "The Challenger Sale — Dixon & Adamson",
-  "Influence — Robert Cialdini",
-  "Pre-Suasion — Robert Cialdini",
-  "Gap Selling — Keenan",
-  "To Sell Is Human — Daniel Pink",
-  "Made to Stick — Chip & Dan Heath",
+// In-Practice = method books that put the research to work (cross-linked, not duplicated).
+const SCI_PRACTICE = [
+  "spin-selling", "the-challenger-sale", "influence", "pre-suasion",
+  "never-split-the-difference", "gap-selling", "to-sell-is-human",
+  "made-to-stick", "how-to-win-friends-influence-people",
 ];
+const SCI_COMING = [];  // all method books now live in the Sales & Marketing shelf
 
 const state = {
   data: null,
@@ -231,7 +227,7 @@ function catStrip() {
     state.catFilter === null && state.route === "home",
     () => { state.catFilter = null; setBack(false); openSearchBar(false); renderHome(); }));
   for (const cat of d.categories) {
-    const n = d.books.filter((b) => b.category === cat).length;
+    const n = d.books.filter((b) => b.category === cat || (b.shelves || []).includes(cat)).length;
     if (!n) continue;
     const col = CAT_COLOR[cat] || "#4b3fd6";
     const b = chip(`<span class="cc-dot" style="background:${col}"></span>${esc(cat)}`,
@@ -252,6 +248,27 @@ function catStrip() {
 
 function scienceCards() {
   return (state.data && state.data.books || []).filter((b) => b.category === SCI_CAT);
+}
+
+// Render a shelf grouped by its books' A-D `section`, with a trailing
+// "Also in your library" group for cross-tagged books that carry no section.
+function appendSectioned(sec, books) {
+  const names = [...new Set(books.filter((b) => b.section).map((b) => b.section))].sort();
+  const addGroup = (label, list) => {
+    if (!list.length) return;
+    const sh = document.createElement("div");
+    sh.className = "subhead";
+    sh.textContent = label;
+    sec.appendChild(sh);
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    list.forEach((b) => grid.appendChild(card(b)));
+    sec.appendChild(grid);
+  };
+  for (const s of names) {
+    addGroup(s.replace(/^[A-Z]\.\s*/, ""), books.filter((b) => b.section === s));
+  }
+  addGroup("Also in your library", books.filter((b) => !b.section));
 }
 
 function renderHome() {
@@ -285,7 +302,7 @@ function renderHome() {
   }
 
   for (const cat of cats) {
-    const owned = d.books.filter((b) => b.category === cat);
+    const owned = d.books.filter((b) => b.category === cat || (b.shelves || []).includes(cat));
     const mine = added.filter((b) => b.category === cat);
     const books = owned.concat(mine);
     if (!books.length) continue;
@@ -294,10 +311,14 @@ function renderHome() {
     const col = CAT_COLOR[cat] || "#4b3fd6";
     sec.innerHTML = `<div class="cat-h"><span class="cat-dot" style="background:${col}"></span>
       <h2>${esc(cat)}</h2><span class="n">${books.length}</span></div>`;
-    const grid = document.createElement("div");
-    grid.className = "grid";
-    books.forEach((b) => grid.appendChild(card(b)));
-    sec.appendChild(grid);
+    if (books.some((b) => b.section)) {
+      appendSectioned(sec, books);
+    } else {
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      books.forEach((b) => grid.appendChild(card(b)));
+      sec.appendChild(grid);
+    }
     frag.appendChild(sec);
   }
   view.replaceChildren(frag);
@@ -407,11 +428,20 @@ function renderScience() {
       books.forEach((b) => grid.appendChild(card(b)));
       frag.appendChild(grid);
     }
-    const coming = document.createElement("div");
-    coming.className = "sci-coming";
-    coming.innerHTML = `<div class="sc-h">More arriving with the Sales &amp; Marketing shelf</div>
-      <ul>${SCI_COMING.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
-    frag.appendChild(coming);
+    if (SCI_COMING.length) {
+      const coming = document.createElement("div");
+      coming.className = "sci-coming";
+      coming.innerHTML = `<div class="sc-h">More arriving with the Sales &amp; Marketing shelf</div>
+        <ul>${SCI_COMING.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+      frag.appendChild(coming);
+    }
+    if (state.data.categories.includes("Sales & Marketing")) {
+      const more = document.createElement("button");
+      more.className = "sci-more";
+      more.innerHTML = `Browse the full <b>Sales &amp; Marketing</b> shelf &#8594;`;
+      more.onclick = () => { state.catFilter = "Sales & Marketing"; setBack(false); renderHome(); };
+      frag.appendChild(more);
+    }
   }
   view.replaceChildren(frag);
   window.scrollTo(0, 0);
