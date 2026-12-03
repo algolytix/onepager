@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Noto+Serif+Gujarati:wght@400;600&family=Noto+Sans+Gujarati:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=22">
+<link rel="stylesheet" href="styles.css?v=23">
 </head>
 <body>
 <div id="splash">
@@ -19,25 +19,25 @@
   <div class="sp-by">by Algolytix</div>
 </div>
 <header class="appbar">
-  <button id="backBtn" class="iconbtn" hidden aria-label="Back">&#8592;</button>
-  <div class="brand"><img class="logo" src="icons/algolytix-falcon-white.svg" alt=""><span>OnePager</span></div>
+  <button id="backBtn" class="iconbtn rb-back" aria-label="Back">&#8592;</button>
+  <button class="hero-brand" id="heroBrand" aria-label="Home">
+    <img class="hb-falcon" src="icons/algolytix-falcon-white.svg" alt="">
+    <span class="hb-text"><span class="hb-name">OnePager</span><span class="hb-tag" id="heroTag">400+ books</span></span>
+  </button>
+  <div class="rb-title" id="rbTitle"></div>
   <div class="actions">
-    <div class="langseg" role="group" aria-label="Language">
-      <button id="langEn" class="on">EN</button>
-      <button id="langGu">GJ</button>
-      <button id="langHi">HI</button>
-    </div>
-    <div class="fsseg" role="group" aria-label="Text size">
-      <button id="fsS" class="fa-s" aria-label="Small text" title="Small">A</button>
-      <button id="fsM" class="fa-m" aria-label="Medium text" title="Medium">A</button>
-      <button id="fsL" class="fa-l" aria-label="Large text" title="Large">A</button>
-    </div>
-    <div class="iconpad">
+    <button id="langBtn" class="glyphbtn lang-btn" aria-label="Language" aria-haspopup="true">
+      <svg class="g-globe" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+      <span class="lang-badge" id="langBadge">EN</span>
+    </button>
+    <button id="fontBtn" class="glyphbtn font-btn" aria-label="Text size" aria-haspopup="true"><span class="fa-big">A</span><span class="fa-sm">a</span></button>
+    <div class="pad" id="heroPad">
       <button id="searchBtn" class="iconbtn" aria-label="Search">&#9906;</button>
       <button id="bookmarkBtn" class="iconbtn" aria-label="Saved">&#9734;</button>
-      <button id="themeBtn" class="iconbtn" aria-label="Theme">&#9789;</button>
+      <button id="themeBtn" class="iconbtn js-theme" aria-label="Theme">&#9789;</button>
       <button id="aboutBtn" class="iconbtn" aria-label="About">&#9432;</button>
     </div>
+    <button id="themeBtnR" class="iconbtn js-theme rb-theme" aria-label="Theme">&#9789;</button>
   </div>
 </header>
 <div id="searchbar" hidden>
@@ -45,7 +45,7 @@
 </div>
 <main id="view" class="view"></main>
 <footer class="foot">An Algolytix app · summaries written in our own words</footer>
-<script src="app.js?v=22"></script>
-<script src="cap-notify.js?v=22"></script>
+<script src="app.js?v=23"></script>
+<script src="cap-notify.js?v=23"></script>
 </body>
 </html>

@@ -18,29 +18,68 @@ body{
 
 .appbar{
   position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:8px;
-  padding:calc(10px + var(--safe-top)) 14px 10px; background:var(--indigo); color:#fff;
+  padding:calc(10px + var(--safe-top)) 12px 10px; color:#fff;
+  background:linear-gradient(135deg,#5b4be3 0%,#4b3fd6 60%,#4335c4 100%);
 }
-.brand{display:flex; align-items:center; gap:8px; font-weight:600; font-size:18px; letter-spacing:.2px; flex:1}
-.logo{
-  height:30px; width:auto; display:inline-block; vertical-align:middle;
-}
-.actions{display:flex; align-items:center; gap:4px}
+/* ----- HOME hero brand ----- */
+.hero-brand{display:flex; align-items:center; gap:10px; flex:1; min-width:0; background:transparent; border:0; padding:0; color:#fff; cursor:pointer; text-align:left}
+.hb-falcon{height:34px; width:auto; flex:0 0 auto}
+.hb-text{display:flex; flex-direction:column; line-height:1.05; min-width:0}
+.hb-name{font-weight:700; font-size:19px; letter-spacing:.2px}
+.hb-tag{font-size:11px; font-weight:500; opacity:.82; letter-spacing:.3px; margin-top:2px}
+/* ----- READING slim bar ----- */
+.rb-title{display:none; flex:1; min-width:0; font-weight:600; font-size:15.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.appbar .rb-back{display:none}
+.appbar .rb-theme{display:none}
+.appbar.reading .hero-brand, .appbar.reading .pad{display:none}
+.appbar.reading .rb-title{display:block}
+.appbar.reading .rb-back{display:grid}
+.appbar.reading .rb-theme{display:grid}
+
+.actions{display:flex; align-items:center; gap:6px; flex:0 0 auto}
 .iconbtn{
-  background:transparent; border:0; color:#fff; font-size:20px; width:38px; height:38px; border-radius:10px;
+  background:transparent; border:0; color:#fff; font-size:19px; width:34px; height:34px; border-radius:50%;
   cursor:pointer; display:grid; place-items:center;
 }
-.iconbtn:active{background:rgba(255,255,255,.15)}
+.iconbtn:active{background:rgba(255,255,255,.16)}
 .iconbtn.on{color:var(--gold)}
 .iconbtn[hidden]{display:none}
-.iconpad{display:flex; align-items:center; gap:4px}
-@media (max-width:560px){
-  .actions{gap:3px}
-  .iconpad{display:grid; grid-template-columns:repeat(2,auto); gap:1px}
-  .iconpad .iconbtn{width:32px; height:30px; font-size:18px; border-radius:8px}
-  .langseg button{padding:5px 7px; font-size:12px}
-  .fsseg button{padding:3px 5px}
-  .brand{font-size:16px}
-}
+.pad{display:grid; grid-template-columns:repeat(2,34px); grid-auto-rows:30px; gap:2px}
+.pad .iconbtn{width:34px; height:30px; font-size:17px; border-radius:9px}
+
+/* ----- globe + badge language button ----- */
+.glyphbtn{position:relative; background:transparent; border:0; color:#fff; width:34px; height:34px; border-radius:50%; cursor:pointer; display:grid; place-items:center}
+.glyphbtn:active{background:rgba(255,255,255,.16)}
+.lang-btn .g-globe{width:23px; height:23px; display:block}
+.lang-badge{position:absolute; right:-1px; bottom:0; min-width:16px; height:13px; padding:0 3px; background:#fff; color:var(--indigo-ink); font-size:8.5px; font-weight:800; line-height:13px; border-radius:7px; text-align:center; letter-spacing:.2px}
+/* ----- Aa font button ----- */
+.font-btn{display:flex; align-items:baseline; justify-content:center}
+.font-btn .fa-big{font-size:18px; font-weight:700; font-family:"Noto Serif",serif}
+.font-btn .fa-sm{font-size:12px; font-weight:700; font-family:"Noto Serif",serif; margin-left:1px}
+
+/* ----- popover menus (language dropdown + font slider) ----- */
+.op-menu{position:fixed; z-index:60; background:var(--surface); color:var(--ink); border:1px solid var(--line);
+  border-radius:14px; box-shadow:0 12px 34px rgba(20,16,60,.24); padding:6px; min-width:196px;
+  opacity:0; transform:translateY(-6px); pointer-events:none; transition:opacity .16s ease, transform .16s ease}
+.op-menu.show{opacity:1; transform:translateY(0); pointer-events:auto}
+.op-menu::before{content:""; position:absolute; top:-7px; right:16px; width:14px; height:14px; background:var(--surface);
+  border-left:1px solid var(--line); border-top:1px solid var(--line); transform:rotate(45deg)}
+.lang-menu .op-row{display:flex; align-items:center; gap:10px; width:100%; background:transparent; border:0;
+  padding:10px 12px; border-radius:10px; cursor:pointer; color:var(--ink); font-size:15px; text-align:left}
+.lang-menu .op-row:active{background:var(--bg)}
+.lang-menu .op-row .op-check{width:16px; flex:0 0 16px; color:var(--indigo); opacity:0; font-weight:700}
+.lang-menu .op-row.on{background:rgba(75,63,214,.12)}
+:root[data-theme="dark"] .lang-menu .op-row.on{background:rgba(124,112,255,.18)}
+.lang-menu .op-row.on .op-check{opacity:1}
+.lang-menu .op-rl{flex:1}
+.lang-menu .op-code{font-size:11px; font-weight:700; color:var(--muted); letter-spacing:.3px}
+.font-pop{min-width:238px; padding:14px 16px}
+.font-pop .fp-row{display:flex; align-items:center; gap:12px}
+.font-pop .fp-a{color:var(--muted); font-family:"Noto Serif",serif; font-weight:700}
+.font-pop .fp-a.sm{font-size:14px}
+.font-pop .fp-a.lg{font-size:22px}
+.font-pop input[type=range]{flex:1; accent-color:var(--indigo); height:24px; cursor:pointer}
+.font-pop .fp-ticks{display:flex; justify-content:space-between; margin-top:6px; font-size:11px; color:var(--muted)}
 .pillbtn{
   background:rgba(255,255,255,.16); border:0; color:#fff; font-weight:600; font-size:13px;
   padding:7px 10px; border-radius:10px; cursor:pointer; min-width:40px;
@@ -215,21 +254,6 @@ body{
 .rb-because{font-size:14px; font-style:italic; color:var(--ink); margin:7px 0 4px; line-height:1.45}
 .rb-note{font-size:12px; color:var(--muted); margin:0}
 .addlib.big{width:auto; margin:0; padding:7px 14px; font-size:13px; border-radius:10px}
-
-/* ===== D: in-appbar language toggle + browse-catalog chip strip ===== */
-.langseg{display:inline-flex; align-items:center; background:rgba(255,255,255,.14);
-  border:1px solid rgba(255,255,255,.30); border-radius:999px; padding:2px; margin-right:4px}
-.langseg button{border:0; background:transparent; color:#fff; font-size:12.5px; font-weight:600;
-  letter-spacing:.4px; padding:5px 10px; border-radius:999px; cursor:pointer; line-height:1}
-.langseg button.on{background:#fff; color:var(--indigo)}
-
-/* text-size control (three A's) */
-.fsseg{display:inline-flex; align-items:baseline; background:rgba(255,255,255,.14); border-radius:999px; padding:2px 3px; margin-left:2px}
-.fsseg button{border:0; background:transparent; color:#fff; font-weight:700; line-height:1; padding:3px 6px; border-radius:999px; cursor:pointer; font-family:"Noto Serif",serif}
-.fsseg button.fa-s{font-size:10.5px}
-.fsseg button.fa-m{font-size:13px}
-.fsseg button.fa-l{font-size:16px}
-.fsseg button.on{background:#fff; color:var(--indigo)}
 
 /* reading-text scaling, driven by the control; only the one-pager body scales */
 :root{--fs:1}
