@@ -10,7 +10,7 @@ const CAT_COLOR = {
   "Stoicism & Philosophy": "#5b5170",
   "Spirituality, Health & Purpose": "#7a3ea8",
   "Sales & Marketing": "#a83e63",
-  "The Science of Selling": "#107a86",
+  "The Science of Selling": "#4b3fd6",
 };
 
 // "The Science of Selling" shelf: a research vs in-practice toggle shelf.
@@ -184,14 +184,31 @@ window.__opIdea = {
   state() { return { on: localStorage.getItem("op_idea_notify") === "1", lang: reminderLang(), time: reminderTime() }; },
 };
 
+// Deterministic gradient angle (120-150deg) from the slug/title so a shelf of
+// coverless tiles isn't identical wallpaper.
+function tileAngle(b) {
+  const s = b.slug || b.title || "x";
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; }
+  return 120 + (h % 31);
+}
+// Branded no-cover tile: hero-purple gradient + white falcon watermark.
+//  B = concept/research cards (faded falcon behind title, gold bar, big faded number + source).
+//  D = a real book with no cover (falcon rising from the base, title + author, no number).
 function tile(b) {
-  const col = CAT_COLOR[b.category] || "#4b3fd6";
-  return `<div class="tile" style="background:linear-gradient(160deg,${col},${darker(col)})">
-    <div class="rule"></div>
+  const bg = `background:linear-gradient(${tileAngle(b)}deg,#5b4be3,#4b3fd6 60%,#4335c4)`;
+  const falcon = `<img class="tl-falc" src="icons/algolytix-falcon-white.svg" alt="" aria-hidden="true">`;
+  const research = b.category === SCI_CAT || !!b.source;
+  if (research) {
+    return `<div class="tile tl-b" style="${bg}">${falcon}
+      <div class="rule"></div>
+      <div class="tt">${esc(b.title)}</div>
+      <div class="ta">${esc(b.author)}</div>
+      <div class="wm">1</div></div>`;
+  }
+  return `<div class="tile tl-d" style="${bg}">${falcon}
     <div class="tt">${esc(b.title)}</div>
-    <div class="ta">${esc(b.author)}</div>
-    <div class="wm">1</div>
-  </div>`;
+    <div class="ta">${esc(b.author)}</div></div>`;
 }
 
 function coverInner(b) {
