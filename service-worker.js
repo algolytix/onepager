@@ -1,8 +1,15 @@
-const CACHE = "onepager-v50";
+const CACHE = "onepager-v51";
 const CORE = [
   "./", "./index.html", "./styles.css", "./app.js", "./cap-notify.js",
   "./manifest.webmanifest", "./data/books.json", "./icons/icon-512.jpg",
   "./icons/algolytix-falcon-white.svg", "./icons/algolytix-falcon.svg",
+  // self-hosted fonts (bundled; no third-party requests)
+  "./fonts/noto-serif-400-latin.woff2", "./fonts/noto-serif-600-latin.woff2",
+  "./fonts/noto-serif-400-italic-latin.woff2",
+  "./fonts/noto-serif-gujarati-400-gujarati.woff2", "./fonts/noto-serif-gujarati-600-gujarati.woff2",
+  "./fonts/noto-serif-gujarati-400-latin.woff2", "./fonts/noto-serif-gujarati-600-latin.woff2",
+  "./fonts/noto-serif-devanagari-400-devanagari.woff2", "./fonts/noto-serif-devanagari-600-devanagari.woff2",
+  "./fonts/noto-serif-devanagari-400-latin.woff2", "./fonts/noto-serif-devanagari-600-latin.woff2",
 ];
 
 self.addEventListener("install", (e) => {

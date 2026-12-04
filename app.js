@@ -819,7 +819,7 @@ const PRIVACY_T = {
     secs: [
       ["What we collect: Nothing.", "OnePager has no user accounts, no sign-in, no ads, and no analytics or third-party tracking. We do not collect, store, or transmit any personal information about you."],
       ["On-device storage", "The app saves a few preferences — your chosen language, light or dark theme, and any books you mark with “Add to Library” — only on your own device, using its local storage. This stays on your device and is not sent to us or anyone else. Clearing the app's data removes it."],
-      ["Fonts & content", "Book covers and all book data are bundled inside the app, so viewing them sends nothing anywhere. The app's typefaces are served by Google Fonts (fonts.googleapis.com); to deliver them, Google may receive your device's IP address and browser type, as with any site that uses a web-font service. No cookies are set for this and we receive none of it. A self-hosted-fonts build is planned to remove even this."],
+      ["Fonts & content", "Everything the app needs — book covers, all book data, and the typefaces — is bundled inside the app itself. Nothing is requested from any third party, so simply using OnePager sends nothing anywhere and nothing about you leaves your device."],
       ["Children's privacy", "Because the app collects no personal data, it collects nothing from children or anyone else. It is designed to comply with children's-privacy principles."],
       ["Changes", "If this policy ever changes (for example, if a future version adds analytics), we will update this page and the date above."],
     ],
@@ -832,7 +832,7 @@ const PRIVACY_T = {
     secs: [
       ["અમે શું એકત્ર કરીએ છીએ: કશું જ નહીં.", "OnePager માં કોઈ યુઝર એકાઉન્ટ નથી, સાઇન-ઇન નથી, જાહેરાતો નથી, અને કોઈ analytics કે ત્રીજા-પક્ષનું ટ્રેકિંગ નથી. અમે તમારી કોઈ અંગત માહિતી એકત્ર, સંગ્રહ કે પ્રસારિત કરતા નથી."],
       ["ઉપકરણ પર સંગ્રહ", "એપ થોડીક પસંદગીઓ સાચવે છે — તમારી ભાષા, આછો કે ઘેરો થીમ, અને “Add to Library” થી માર્ક કરેલાં પુસ્તકો — ફક્ત તમારા જ ઉપકરણ પર, તેના local storage માં. એ તમારા ઉપકરણ પર જ રહે છે, અમને કે બીજા કોઈને મોકલાતું નથી. એપનો ડેટા સાફ કરવાથી એ દૂર થાય છે."],
-      ["ફૉન્ટ અને સામગ્રી", "પુસ્તકોના કવર અને તમામ પુસ્તક-ડેટા એપમાં જ બંડલ કરેલા છે, એટલે તે જોવાથી ક્યાંય કશું મોકલાતું નથી. એપના ટાઇપફેસ Google Fonts (fonts.googleapis.com) દ્વારા પૂરા પડાય છે; તે પહોંચાડવા માટે Google ને તમારા ઉપકરણનું IP સરનામું અને બ્રાઉઝર-પ્રકાર મળી શકે છે — જેમ કોઈ પણ વેબ-ફૉન્ટ વાપરતી સાઇટમાં થાય છે. એ માટે કોઈ cookies સેટ થતી નથી અને અમને એમાંથી કશું મળતું નથી. આ પણ દૂર કરવા માટે self-hosted-fonts બિલ્ડ આયોજિત છે."],
+      ["ફૉન્ટ અને સામગ્રી", "એપને જે જોઈએ તે બધું — પુસ્તકોના કવર, તમામ પુસ્તક-ડેટા અને ટાઇપફેસ — એપમાં જ બંડલ કરેલું છે. કોઈ ત્રીજા-પક્ષ પાસેથી કશું મંગાવાતું નથી, એટલે OnePager વાપરવાથી ક્યાંય કશું મોકલાતું નથી અને તમારા વિશે કશું તમારા ઉપકરણમાંથી બહાર જતું નથી."],
       ["બાળકોની ગોપનીયતા", "એપ કોઈ અંગત ડેટા એકત્ર કરતી ન હોવાથી, એ બાળકો કે બીજા કોઈ પાસેથી કશું એકત્ર કરતી નથી. બાળ-ગોપનીયતા સિદ્ધાંતોને અનુસરવા માટે ડિઝાઇન કરેલી છે."],
       ["ફેરફારો", "જો આ નીતિ ક્યારેય બદલાય (દા.ત. ભવિષ્યની આવૃત્તિ analytics ઉમેરે), તો અમે આ પાનું અને ઉપરની તારીખ અપડેટ કરીશું."],
     ],
@@ -845,7 +845,7 @@ const PRIVACY_T = {
     secs: [
       ["हम क्या एकत्र करते हैं: कुछ भी नहीं।", "OnePager में कोई यूज़र अकाउंट नहीं, साइन-इन नहीं, विज्ञापन नहीं, और कोई analytics या तीसरे-पक्ष की ट्रैकिंग नहीं है। हम आपकी कोई भी व्यक्तिगत जानकारी एकत्र, संग्रहित या प्रेषित नहीं करते।"],
       ["डिवाइस पर संग्रह", "ऐप कुछ प्राथमिकताएँ सहेजता है — आपकी भाषा, हल्का या गहरा थीम, और “Add to Library” से चिह्नित पुस्तकें — केवल आपके ही डिवाइस पर, उसके local storage में। यह आपके डिवाइस पर ही रहता है, हमें या किसी और को नहीं भेजा जाता। ऐप का डेटा साफ़ करने पर यह हट जाता है।"],
-      ["फ़ॉन्ट और सामग्री", "पुस्तकों के कवर और सभी पुस्तक-डेटा ऐप में ही बंडल हैं, इसलिए उन्हें देखने से कहीं कुछ नहीं भेजा जाता। ऐप के टाइपफ़ेस Google Fonts (fonts.googleapis.com) द्वारा उपलब्ध कराए जाते हैं; उन्हें पहुँचाने के लिए Google को आपके डिवाइस का IP पता और ब्राउज़र-प्रकार मिल सकता है — जैसे किसी भी वेब-फ़ॉन्ट वाली साइट में होता है। इसके लिए कोई cookies सेट नहीं होतीं और हमें इसमें से कुछ नहीं मिलता। इसे भी हटाने के लिए self-hosted-fonts बिल्ड नियोजित है।"],
+      ["फ़ॉन्ट और सामग्री", "ऐप को जो कुछ चाहिए — पुस्तकों के कवर, सभी पुस्तक-डेटा और टाइपफ़ेस — सब ऐप में ही बंडल है। किसी तीसरे-पक्ष से कुछ भी नहीं मँगाया जाता, इसलिए OnePager इस्तेमाल करने से कहीं कुछ नहीं भेजा जाता और आपके बारे में कुछ भी आपके डिवाइस से बाहर नहीं जाता।"],
       ["बच्चों की गोपनीयता", "चूँकि ऐप कोई व्यक्तिगत डेटा एकत्र नहीं करता, यह बच्चों या किसी और से कुछ भी एकत्र नहीं करता। बाल-गोपनीयता सिद्धांतों के अनुरूप डिज़ाइन किया गया है।"],
       ["परिवर्तन", "यदि यह नीति कभी बदलती है (उदाहरण के लिए, भविष्य का संस्करण analytics जोड़ता है), तो हम इस पृष्ठ और ऊपर की तारीख़ को अद्यतन करेंगे।"],
     ],
