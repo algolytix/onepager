@@ -1187,21 +1187,27 @@ const YOU_T = {
         who: "Who's reading?", onDevice: "Saved on this device only", add: "Add",
         newProfile: "New profile", editProfile: "Edit profile", name: "Name", color: "Color",
         readLang: "Default reading language", save: "Save", cancel: "Cancel", del: "Remove",
-        jumpBack: "Jump back in", surprise: "Surprise me", start: "Open a one-pager to begin." },
+        jumpBack: "Jump back in", surprise: "Surprise me", start: "Open a one-pager to begin.",
+        settings: "Settings", darkMode: "Dark mode", lightMode: "Light mode", textSize: "Text size",
+        savedList: "Saved books", about: "About & privacy", search: "Search", sizeS: "S", sizeM: "M", sizeL: "L" },
   gu: { you: "તમે", explored: "વિચારો જોયા", of: "માંથી", streak: "દિવસની શૃંખલા", saved: "સાચવ્યા",
         languages: "ભાષાઓ", milestones: "સિદ્ધિઓ", inProgress: "ચાલુ શેલ્ફ",
         reminder: "રોજનું વિચાર રિમાઇન્ડર", remindOn: "ચાલુ", remindOff: "બંધ",
         who: "કોણ વાંચે છે?", onDevice: "ફક્ત આ ઉપકરણ પર સાચવેલું", add: "ઉમેરો",
         newProfile: "નવી પ્રોફાઇલ", editProfile: "પ્રોફાઇલ સંપાદિત કરો", name: "નામ", color: "રંગ",
         readLang: "વાંચવાની મૂળ ભાષા", save: "સાચવો", cancel: "રદ કરો", del: "દૂર કરો",
-        jumpBack: "ફરી શરૂ કરો", surprise: "કંઈક નવું", start: "શરૂ કરવા એક વન-પેજર ખોલો." },
+        jumpBack: "ફરી શરૂ કરો", surprise: "કંઈક નવું", start: "શરૂ કરવા એક વન-પેજર ખોલો.",
+        settings: "સેટિંગ્સ", darkMode: "ડાર્ક મોડ", lightMode: "લાઇટ મોડ", textSize: "લખાણનું કદ",
+        savedList: "સાચવેલાં પુસ્તકો", about: "વિશે અને ગોપનીયતા", search: "શોધો", sizeS: "S", sizeM: "M", sizeL: "L" },
   hi: { you: "आप", explored: "विचार देखे", of: "में से", streak: "दिन की श्रृंखला", saved: "सहेजे",
         languages: "भाषाएँ", milestones: "उपलब्धियाँ", inProgress: "जारी शेल्फ़",
         reminder: "रोज़ का विचार रिमाइंडर", remindOn: "चालू", remindOff: "बंद",
         who: "कौन पढ़ रहा है?", onDevice: "केवल इसी डिवाइस पर सहेजा गया", add: "जोड़ें",
         newProfile: "नई प्रोफ़ाइल", editProfile: "प्रोफ़ाइल संपादित करें", name: "नाम", color: "रंग",
         readLang: "डिफ़ॉल्ट पढ़ने की भाषा", save: "सहेजें", cancel: "रद्द करें", del: "हटाएँ",
-        jumpBack: "फिर से शुरू करें", surprise: "कुछ नया", start: "शुरू करने के लिए एक वन-पेजर खोलें।" },
+        jumpBack: "फिर से शुरू करें", surprise: "कुछ नया", start: "शुरू करने के लिए एक वन-पेजर खोलें।",
+        settings: "सेटिंग्स", darkMode: "डार्क मोड", lightMode: "लाइट मोड", textSize: "टेक्स्ट आकार",
+        savedList: "सहेजी पुस्तकें", about: "परिचय और गोपनीयता", search: "खोजें", sizeS: "S", sizeM: "M", sizeL: "L" },
 };
 const youL = (k) => (YOU_T[state.lang] || YOU_T.en)[k] || YOU_T.en[k] || k;
 
@@ -1273,8 +1279,10 @@ function renderYou() {
 
   const hero = document.createElement("div");
   hero.className = "you-hero";
+  const dark = state.theme === "dark";
   hero.innerHTML = `<button class="you-av" style="background:${p.color}">${esc(profInitial(p.name))}</button>
-    <div class="you-who"><b>${esc(p.name)}</b><button class="you-switch" id="youSwitch">${esc(youL("who"))} &#8594;</button></div>`;
+    <div class="you-who"><b>${esc(p.name)}</b><button class="you-switch" id="youSwitch">${esc(youL("who"))} &#8594;</button></div>
+    <button class="you-theme" id="youTheme" aria-label="${esc(dark ? youL("lightMode") : youL("darkMode"))}">${dark ? "&#9728;" : "&#9790;"}</button>`;
   frag.appendChild(hero);
 
   const big = document.createElement("div");
@@ -1339,6 +1347,35 @@ function renderYou() {
   shr.onclick = openShareReading;
   frag.appendChild(shr);
 
+  // ---- Settings (moved off the header in the Option-B declutter) ----
+  const setSec = document.createElement("div");
+  setSec.className = "you-sec";
+  setSec.innerHTML = `<h3 class="${g}">${esc(youL("settings"))}</h3>`;
+  frag.appendChild(setSec);
+
+  // Text size (inline S / M / L)
+  const szRow = document.createElement("div");
+  szRow.className = "you-row size-row";
+  szRow.innerHTML = `<span class="yr-i yr-a">A</span><span class="yr-l ${g}">${esc(youL("textSize"))}</span>
+    <span class="fs-ctrl">${["s", "m", "l"].map((v) =>
+      `<button data-fs="${v}" class="${state.fontSize === v ? "on" : ""}">${esc(youL("size" + v.toUpperCase()))}</button>`).join("")}</span>`;
+  szRow.querySelectorAll(".fs-ctrl button").forEach((b) => b.onclick = () => {
+    setFontSize(b.dataset.fs);
+    szRow.querySelectorAll(".fs-ctrl button").forEach((x) => x.classList.toggle("on", x === b));
+  });
+  frag.appendChild(szRow);
+
+  const mkRow = (icon, label, onClick) => {
+    const r = document.createElement("button");
+    r.className = "you-row";
+    r.innerHTML = `<span class="yr-i">${icon}</span><span class="yr-l ${g}">${esc(label)}</span><span class="yr-go">&#8594;</span>`;
+    r.onclick = onClick;
+    return r;
+  };
+  frag.appendChild(mkRow("&#9906;", youL("search"), () => { setBack(false); openSearchBar(true); state.query = ""; renderSearch(); }));
+  frag.appendChild(mkRow("&#9734;", youL("savedList"), () => { setBack(false); openSearchBar(false); state.catFilter = null; renderBookmarks(); }));
+  frag.appendChild(mkRow("&#9432;", youL("about"), () => { setBack(false); openSearchBar(false); renderAbout(); }));
+
   const dev = document.createElement("p");
   dev.className = "you-ondevice " + g;
   dev.innerHTML = `&#128274; ${esc(youL("onDevice"))}`;
@@ -1346,6 +1383,7 @@ function renderYou() {
 
   view.replaceChildren(frag);
   document.getElementById("youSwitch").onclick = openProfileSheet;
+  document.getElementById("youTheme").onclick = () => { toggleTheme(); renderYou(); };
   hero.querySelector(".you-av").onclick = () => openEditProfile(activeId());
   window.scrollTo(0, 0);
 }
@@ -1777,7 +1815,8 @@ function goBack() {
 
 function openSearchBar(on) {
   $("#searchbar").hidden = !on;
-  $("#searchBtn").classList.toggle("on", on);
+  const sb = $("#searchBtn");
+  if (sb) sb.classList.toggle("on", on);
   if (on) setTimeout(() => $("#searchInput").focus(), 30);
 }
 
@@ -1857,24 +1896,16 @@ function _onDocClick(e) {
 }
 function _onEsc(e) { if (e.key === "Escape") closeMenus(); }
 
+function toggleTheme() {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("op_theme", state.theme); applyTheme();
+}
+// Minimal header (Option B): only language + avatar. Text-size, theme, saved and about
+// live on the You screen; search opens from there too.
 function wireChrome() {
   $("#backBtn").onclick = goBack;
-  document.querySelectorAll(".js-theme").forEach((b) => {
-    b.onclick = () => {
-      state.theme = state.theme === "dark" ? "light" : "dark";
-      localStorage.setItem("op_theme", state.theme); applyTheme();
-    };
-  });
   $("#langBtn").onclick = (e) => { e.stopPropagation(); togglePop("lang"); };
-  $("#fontBtn").onclick = (e) => { e.stopPropagation(); togglePop("font"); };
-  $("#bookmarkBtn").onclick = () => { setBack(false); openSearchBar(false); state.catFilter = null; renderBookmarks(); };
-  $("#aboutBtn").onclick = () => { setBack(false); openSearchBar(false); renderAbout(); };
   $("#youBtn").onclick = () => { setBack(false); openSearchBar(false); renderYou(); };
-  $("#searchBtn").onclick = () => {
-    const open = $("#searchbar").hidden;
-    openSearchBar(open);
-    if (open) { setBack(false); renderSearch(); }
-  };
   $("#searchInput").oninput = (e) => { state.query = e.target.value; renderSearch(); };
   $("#heroBrand").onclick = () => { setBack(false); openSearchBar(false); state.catFilter = null; renderHome(); };
 }
