@@ -98,6 +98,46 @@ function spineAvail(s) {
     : (state.data.books || []).some((b) => b.category === s.cat || (b.shelves || []).includes(s.cat));
 }
 
+// ---- Start-here journeys (curated cross-category paths; titles resolved to slugs at runtime) ----
+const JOURNEYS = [
+  { id: "think", color: "#4b3fd6",
+    title: { en: "Ideas that change how you think", gu: "વિચારવાની રીત બદલે એવા વિચારો", hi: "सोचने का तरीका बदलने वाले विचार" },
+    titles: ["Atomic Habits", "Thinking, Fast and Slow", "Mindset", "The 7 Habits of Highly Effective People", "Deep Work", "Man's Search for Meaning", "The Almanack of Naval Ravikant", "Meditations", "Give and Take", "Range"] },
+  { id: "teens", color: "#1f8a8a",
+    title: { en: "For teens", gu: "કિશોરો માટે", hi: "किशोरों के लिए" },
+    titles: ["I Am Malala", "Wings of Fire", "The Boy Who Harnessed the Wind", "Grit", "Mindset", "A Mind for Numbers", "How Children Succeed", "Make It Stick", "The Diary of a Young Girl", "Atomic Habits"] },
+  { id: "money", color: "#0f8e6c",
+    title: { en: "Money, simply", gu: "પૈસા, સરળ રીતે", hi: "पैसा, सरलता से" },
+    titles: ["The Psychology of Money", "The Richest Man in Babylon", "I Will Teach You to Be Rich", "The Barefoot Investor", "Naked Economics", "The Millionaire Next Door", "The Simple Path to Wealth"] },
+  { id: "calm", color: "#7a3ea8",
+    title: { en: "Calm & focus", gu: "શાંતિ અને ધ્યાન", hi: "शांति और एकाग्रता" },
+    titles: ["Deep Work", "Flow", "Four Thousand Weeks", "Digital Minimalism", "Why We Sleep", "The Power of Now", "Self-Compassion", "Stolen Focus"] },
+  { id: "lives", color: "#b4502a",
+    title: { en: "Big minds, big lives", gu: "મોટા મન, મોટાં જીવન", hi: "बड़े दिमाग़, बड़ी ज़िंदगियाँ" },
+    titles: ["Steve Jobs", "Shoe Dog", "Einstein: His Life and Universe", "Becoming", "Long Walk to Freedom", "Open", "The Snowball"] },
+];
+const JRN_T = {
+  en: { journeys: "Start-here journeys", journeysSub: "Curated paths through the library.", books: "books", done: "done" },
+  gu: { journeys: "શરૂઆતની યાત્રાઓ", journeysSub: "લાઇબ્રેરીમાંથી પસંદ કરેલા રસ્તા.", books: "પુસ્તકો", done: "પૂર્ણ" },
+  hi: { journeys: "शुरुआती यात्राएँ", journeysSub: "लाइब्रेरी के चुनिंदा रास्ते.", books: "पुस्तकें", done: "पूर्ण" },
+};
+const jrnL = (k) => (JRN_T[state.lang] || JRN_T.en)[k] || JRN_T.en[k] || k;
+const jTitle = (j) => j.title[state.lang] || j.title.en;
+function normTitle(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+function findByTitle(title) {
+  const nt = normTitle(title);
+  const all = [...(state.data.books || []), ...recsList()];
+  return all.find((b) => normTitle(b.title) === nt)
+    || all.find((b) => normTitle(b.title).startsWith(nt + " "))
+    || all.find((b) => nt.startsWith(normTitle(b.title) + " ") && normTitle(b.title).length > 6)
+    || null;
+}
+function journeyBooks(j) {
+  const seen = new Set(), out = [];
+  for (const t of j.titles) { const b = findByTitle(t); if (b && !seen.has(b.slug)) { seen.add(b.slug); out.push(b); } }
+  return out;
+}
+
 const state = {
   data: null,
   lang: localStorage.getItem("op_lang") || "en",
@@ -559,6 +599,71 @@ function renderIdeasTab() {
   head.innerHTML = `<h2>${esc(uiL("shelves"))}</h2><p>${esc(uiL("shelvesSub"))}</p>`;
   frag.appendChild(head);
   frag.appendChild(spineRail(true));
+
+  // Start-here journeys
+  const g = SCRIPT[state.lang] || "";
+  const jh = document.createElement("div");
+  jh.className = "ideas-head jr-sec";
+  jh.innerHTML = `<h2 class="${g}">${esc(jrnL("journeys"))}</h2><p class="${g}">${esc(jrnL("journeysSub"))}</p>`;
+  frag.appendChild(jh);
+  const jwrap = document.createElement("div");
+  jwrap.className = "jr-cards";
+  JOURNEYS.forEach((j) => {
+    const books = journeyBooks(j);
+    if (!books.length) return;
+    const done = books.filter((b) => state.read.has(b.slug)).length;
+    const pct = Math.round(done / books.length * 100);
+    const card = document.createElement("button");
+    card.className = "jr-card";
+    card.style.setProperty("--jr", j.color);
+    card.innerHTML = `<div class="jc-t ${g}">${esc(jTitle(j))}</div>
+      <div class="jc-sub">${books.length} ${esc(jrnL("books"))} &middot; ${done}/${books.length} ${esc(jrnL("done"))}</div>
+      <div class="jc-bar"><span style="width:${pct}%"></span></div>`;
+    card.onclick = () => renderJourney(j.id);
+    jwrap.appendChild(card);
+  });
+  frag.appendChild(jwrap);
+
+  view.replaceChildren(frag);
+  window.scrollTo(0, 0);
+}
+
+function renderJourney(id) {
+  const j = JOURNEYS.find((x) => x.id === id);
+  if (!j) return renderIdeasTab();
+  state.route = "journey"; state.journeyId = id;
+  setBack(false); clearReadBar(); openSearchBar(false);
+  const g = SCRIPT[state.lang] || "";
+  const books = journeyBooks(j);
+  const done = books.filter((b) => state.read.has(b.slug)).length;
+  const pct = books.length ? Math.round(done / books.length * 100) : 0;
+  const frag = document.createDocumentFragment();
+  frag.appendChild(tabBar("ideas"));
+  const back = document.createElement("button");
+  back.className = "lane-back";
+  back.innerHTML = `&#8249; ${esc(uiL("ideas"))}`;
+  back.onclick = () => renderIdeasTab();
+  frag.appendChild(back);
+  const hero = document.createElement("div");
+  hero.className = "jr-hero";
+  hero.style.setProperty("--jr", j.color);
+  hero.innerHTML = `<h2 class="${g}">${esc(jTitle(j))}</h2>
+    <div class="jr-prog"><div class="jr-bar"><span style="width:${pct}%"></span></div>
+    <span class="jr-n">${done}/${books.length} ${esc(jrnL("done"))}</span></div>`;
+  frag.appendChild(hero);
+  const list = document.createElement("div");
+  list.className = "jr-list";
+  books.forEach((b, i) => {
+    const read = state.read.has(b.slug);
+    const row = document.createElement("button");
+    row.className = "jr-item" + (read ? " read" : "");
+    row.innerHTML = `<span class="jr-num">${read ? "&#10003;" : (i + 1)}</span>
+      <div class="jr-cv"><div class="cover">${coverInner(b)}</div></div>
+      <div class="jr-meta"><div class="jr-t">${esc(b.title)}</div><div class="jr-a">${esc(b.author)}</div></div>`;
+    row.onclick = () => openDetail(b.slug);
+    list.appendChild(row);
+  });
+  frag.appendChild(list);
   view.replaceChildren(frag);
   window.scrollTo(0, 0);
 }
@@ -1664,6 +1769,7 @@ function goBack() {
   else if (state.prevRoute === "bookmarks") renderBookmarks();
   else if (state.prevRoute === "recs") renderRecs();
   else if (state.prevRoute === "ideas") renderIdeasTab();
+  else if (state.prevRoute === "journey") renderJourney(state.journeyId);
   else if (state.prevRoute === "shelf") renderIdeaShelf(state.shelfCat);
   else if (state.prevRoute === "about") renderAbout();
   else renderHome();
@@ -1683,7 +1789,7 @@ function updateLangUI() {
   if (m) m.querySelectorAll(".op-row").forEach((r) => r.classList.toggle("on", r.dataset.l === state.lang));
 }
 function rerenderCurrent() {
-  ({ home: renderHome, recs: renderRecs, ideas: renderIdeasTab, shelf: () => renderIdeaShelf(state.shelfCat), search: renderSearch, bookmarks: renderBookmarks, about: renderAbout, privacy: renderPrivacy, you: renderYou, detail: renderDetail }[state.route] || renderHome)();
+  ({ home: renderHome, recs: renderRecs, ideas: renderIdeasTab, journey: () => renderJourney(state.journeyId), shelf: () => renderIdeaShelf(state.shelfCat), search: renderSearch, bookmarks: renderBookmarks, about: renderAbout, privacy: renderPrivacy, you: renderYou, detail: renderDetail }[state.route] || renderHome)();
 }
 
 function applyTheme() {
