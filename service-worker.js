@@ -1,4 +1,4 @@
-const CACHE = "onepager-v57";
+const CACHE = "onepager-v58";
 const CORE = [
   "./", "./index.html", "./styles.css", "./app.js", "./cap-notify.js",
   "./manifest.webmanifest", "./data/books.json", "./icons/icon-512.jpg",

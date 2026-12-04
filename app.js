@@ -301,6 +301,7 @@ const UI = {
                  hi: "इसके सार विचार खोलने के लिए शेल्फ़ पर टैप करें।" },
   seeAll:      { en: "See all",  gu: "બધા જુઓ",  hi: "सभी देखें" },
   more:        { en: "more",     gu: "વધુ",       hi: "और" },
+  searchBooks: { en: "Search books", gu: "પુસ્તકો શોધો", hi: "पुस्तकें खोजें" },
 };
 const uiL = (k) => (UI[k] || {})[state.lang] || (UI[k] || {}).en || k;
 const BIG_LABEL = { en: "The one big thing", gu: "સૌથી મહત્ત્વની વાત", hi: "सबसे ज़रूरी बात" };
@@ -727,6 +728,12 @@ function renderHome() {
   const d = state.data;
   const frag = document.createDocumentFragment();
   frag.appendChild(tabBar("library"));
+  // Prominent-but-light search affordance at the top of the Library content.
+  const searchCta = document.createElement("button");
+  searchCta.className = "search-cta";
+  searchCta.innerHTML = `<span class="sc-ico">&#9906;</span><span class="sc-ph ${SCRIPT[state.lang] || ""}">${esc(uiL("searchBooks"))}</span>`;
+  searchCta.onclick = () => { setBack(false); state.query = ""; openSearchBar(true); renderSearch(); };
+  frag.appendChild(searchCta);
   frag.appendChild(catChips());
 
   const added = addedRecs();
@@ -1372,7 +1379,6 @@ function renderYou() {
     r.onclick = onClick;
     return r;
   };
-  frag.appendChild(mkRow("&#9906;", youL("search"), () => { setBack(false); openSearchBar(true); state.query = ""; renderSearch(); }));
   frag.appendChild(mkRow("&#9734;", youL("savedList"), () => { setBack(false); openSearchBar(false); state.catFilter = null; renderBookmarks(); }));
   frag.appendChild(mkRow("&#9432;", youL("about"), () => { setBack(false); openSearchBar(false); renderAbout(); }));
 
