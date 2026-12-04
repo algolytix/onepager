@@ -262,7 +262,7 @@ function totalIdeas() { return (state.data ? state.data.books.length + recsList(
 
 function markExplored(slug, lang) {
   if (!state.read.has(slug)) { state.read.add(slug); saveLS(pk("read"), [...state.read]); }
-  state.recents = [slug, ...state.recents.filter((s) => s !== slug)].slice(0, 20);
+  state.recents = [slug, ...state.recents.filter((s) => s !== slug)].slice(0, 5);
   saveLS(pk("recents"), state.recents);
   if (lang && !state.readLangs.has(lang)) { state.readLangs.add(lang); saveLS(pk("langs"), [...state.readLangs]); }
   const t = todayStr(), st = state.streak;
@@ -1270,7 +1270,7 @@ function surpriseMe() {
 
 // "Jump back in" rail: the active profile's recently-opened one-pagers (hidden when empty).
 function jumpBackRail() {
-  const books = (state.recents || []).map((s) => findBook(s)).filter(Boolean).slice(0, 6);
+  const books = (state.recents || []).map((s) => findBook(s)).filter(Boolean).slice(0, 5);
   if (!books.length) return null;
   const wrap = document.createElement("div");
   const head = document.createElement("div");
