@@ -195,6 +195,29 @@ body{
 .cat-dot{width:10px; height:10px; border-radius:3px; flex:none; transform:translateY(1px)}
 .cat-h h2{font-size:15px; font-weight:600; margin:0; letter-spacing:.2px}
 .cat-h .n{color:var(--muted); font-size:12px; font-weight:400}
+.cat-h .cat-seeall{margin-left:auto; align-self:baseline; border:0; background:none; padding:0;
+  color:var(--indigo); font-size:12px; font-weight:600; white-space:nowrap; cursor:pointer}
+:root[data-theme="dark"] .cat-h .cat-seeall{color:#b9b2ff}
+.cat-h .cat-seeall:active{opacity:.6}
+
+/* bounded-home: 6th "See all N" preview tile (cover-shaped, dashed accent) */
+.see-all-tile{align-self:start; aspect-ratio:2/3; border-radius:10px; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  text-align:center; padding:8px; color:var(--indigo);
+  border:2px dashed color-mix(in srgb,var(--indigo) 45%,var(--line));
+  background:color-mix(in srgb,var(--indigo) 7%,var(--surface))}
+:root[data-theme="dark"] .see-all-tile{color:#b9b2ff;
+  border-color:color-mix(in srgb,#b9b2ff 38%,var(--line));
+  background:color-mix(in srgb,#b9b2ff 10%,var(--surface))}
+.see-all-tile:active{transform:scale(.97)}
+.see-all-tile .sa-chev{font-size:24px; line-height:1}
+.see-all-tile .sa-top{font-size:12.5px; font-weight:700; line-height:1.2}
+.see-all-tile .sa-more{font-size:11px; color:var(--muted); font-weight:500}
+
+.lane-back{display:inline-flex; align-items:center; margin:0 0 14px; border:1px solid var(--line);
+  background:var(--surface); color:var(--ink); font-size:13px; font-weight:600; padding:7px 14px;
+  border-radius:999px; cursor:pointer; box-shadow:var(--shadow)}
+.lane-back:active{transform:scale(.98)}
 
 .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
 .card{cursor:pointer; display:flex; flex-direction:column}

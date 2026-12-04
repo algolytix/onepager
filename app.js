@@ -108,9 +108,11 @@ const state = {
   route: "home",
   query: "",
   catFilter: null,
+  recLane: null,  // Recommended tab: when set, show just this one lane's full grid
   shelfCat: null,
   shelfTab: {},   // per-shelf active tab: cat -> "ideas" | "practice"
 };
+const PREVIEW_SLOTS = 5;   // 5 cover previews + a 6th "See all" tile per capped section
 
 const $ = (s) => document.querySelector(s);
 const view = $("#view");
@@ -137,6 +139,8 @@ const UI = {
   shelvesSub:  { en: "Tap a shelf to open its distilled ideas.",
                  gu: "એના સારભૂત વિચારો ખોલવા શેલ્ફ પર ટૅપ કરો.",
                  hi: "इसके सार विचार खोलने के लिए शेल्फ़ पर टैप करें।" },
+  seeAll:      { en: "See all",  gu: "બધા જુઓ",  hi: "सभी देखें" },
+  more:        { en: "more",     gu: "વધુ",       hi: "और" },
 };
 const uiL = (k) => (UI[k] || {})[state.lang] || (UI[k] || {}).en || k;
 const BIG_LABEL = { en: "The one big thing", gu: "સૌથી મહત્ત્વની વાત", hi: "सबसे ज़रूरी बात" };
@@ -331,7 +335,7 @@ function tabBar(active) {
     () => { state.catFilter = null; setBack(false); openSearchBar(false); renderHome(); }));
   if (recsList().length) {
     bar.appendChild(tab("recommended", active === "recs",
-      () => { setBack(false); openSearchBar(false); renderRecs(); }));
+      () => { state.recLane = null; setBack(false); openSearchBar(false); renderRecs(); }));
   }
   if (SHELF_SPINES.some(spineAvail)) {
     bar.appendChild(tab("ideas", active === "ideas",
@@ -466,6 +470,31 @@ function appendSectioned(sec, books) {
   addGroup("Also in your library", books.filter((b) => !b.section));
 }
 
+// Preview ordering: real covers first (so the bounded home always looks polished), order else stable.
+function previewOrder(books) {
+  return books.filter((b) => b.cover).concat(books.filter((b) => !b.cover));
+}
+// The 6th "See all N" tile (distinct dashed-accent tile) that opens the full section.
+function seeAllTile(total, onClick) {
+  const el = document.createElement("button");
+  el.className = "see-all-tile";
+  el.innerHTML = `<span class="sa-chev">&#8594;</span>
+    <span class="sa-top">${esc(uiL("seeAll"))} ${total}</span>
+    <span class="sa-more">+${total - PREVIEW_SLOTS} ${esc(uiL("more"))}</span>`;
+  el.onclick = onClick;
+  return el;
+}
+// "See all →" affordance appended to a section header.
+function headerSeeAll(sec, onClick) {
+  const h = sec.querySelector(".cat-h");
+  if (!h) return;
+  const b = document.createElement("button");
+  b.className = "cat-seeall";
+  b.innerHTML = `${esc(uiL("seeAll"))} &#8594;`;
+  b.onclick = onClick;
+  h.appendChild(b);
+}
+
 function renderHome() {
   state.route = "home";
   setBack(false);
@@ -500,7 +529,17 @@ function renderHome() {
     const col = CAT_COLOR[cat] || "#4b3fd6";
     sec.innerHTML = `<div class="cat-h"><span class="cat-dot" style="background:${col}"></span>
       <h2>${esc(cat)}</h2><span class="n">${books.length}</span></div>`;
-    if (books.some((b) => b.section)) {
+    // On the multi-category overview, cap each section to a 6-slot preview; opening a
+    // category (catFilter set) shows its full grid on its own screen.
+    const openFull = () => { state.catFilter = cat; setBack(false); openSearchBar(false); renderHome(); };
+    if (!state.catFilter && books.length > PREVIEW_SLOTS + 1) {
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      previewOrder(books).slice(0, PREVIEW_SLOTS).forEach((b) => grid.appendChild(card(b)));
+      grid.appendChild(seeAllTile(books.length, openFull));
+      sec.appendChild(grid);
+      headerSeeAll(sec, openFull);
+    } else if (books.some((b) => b.section)) {
       appendSectioned(sec, books);
     } else {
       const grid = document.createElement("div");
@@ -546,13 +585,50 @@ function renderRecs() {
   const frag = document.createDocumentFragment();
   frag.appendChild(tabBar("recs"));
 
-  const intro = document.createElement("div");
-  intro.className = "recs-intro";
-  intro.innerHTML = `<div class="ri-spark">&#10022;</div>
-    <h2>Recommended to read</h2>
-    <p>${recs.length} books worth reading next, hand-picked across ${REC_LANES.filter((c) => recs.some((b) => b.category === c)).length} shelves.
-       Tap <b>&#43; Add to Library</b> to keep any on your list.</p>`;
-  frag.appendChild(intro);
+  if (!state.recLane) {
+    const intro = document.createElement("div");
+    intro.className = "recs-intro";
+    intro.innerHTML = `<div class="ri-spark">&#10022;</div>
+      <h2>Recommended to read</h2>
+      <p>${recs.length} books worth reading next, hand-picked across ${REC_LANES.filter((c) => recs.some((b) => b.category === c)).length} shelves.
+         Tap <b>&#43; Add to Library</b> to keep any on your list.</p>`;
+    frag.appendChild(intro);
+  }
+
+  const laneSec = (cat, books, capped) => {
+    const sec = document.createElement("section");
+    sec.className = "cat";
+    const col = CAT_COLOR[cat] || "#4b3fd6";
+    sec.innerHTML = `<div class="cat-h"><span class="cat-dot" style="background:${col}"></span>
+      <h2>${esc(cat)}</h2><span class="n">${books.length}</span></div>`;
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    const openFull = () => { state.recLane = cat; renderRecs(); };
+    if (capped && books.length > PREVIEW_SLOTS + 1) {
+      previewOrder(books).slice(0, PREVIEW_SLOTS).forEach((b) => grid.appendChild(recCard(b)));
+      grid.appendChild(seeAllTile(books.length, openFull));
+      sec.appendChild(grid);
+      headerSeeAll(sec, openFull);
+    } else {
+      books.forEach((b) => grid.appendChild(recCard(b)));
+      sec.appendChild(grid);
+    }
+    return sec;
+  };
+
+  if (state.recLane) {
+    const cat = state.recLane;
+    const books = recs.filter((b) => b.category === cat);
+    const back = document.createElement("button");
+    back.className = "lane-back";
+    back.innerHTML = `&#8249; ${esc(uiL("recommended"))}`;
+    back.onclick = () => { state.recLane = null; renderRecs(); };
+    frag.appendChild(back);
+    frag.appendChild(laneSec(cat, books, false));
+    view.replaceChildren(frag);
+    window.scrollTo(0, 0);
+    return;
+  }
 
   const laneCats = [...new Set(recs.map((b) => b.category))].sort((a, b) => {
     const ia = REC_LANES.indexOf(a), ib = REC_LANES.indexOf(b);
@@ -561,16 +637,7 @@ function renderRecs() {
   for (const cat of laneCats) {
     const books = recs.filter((b) => b.category === cat);
     if (!books.length) continue;
-    const sec = document.createElement("section");
-    sec.className = "cat";
-    const col = CAT_COLOR[cat] || "#4b3fd6";
-    sec.innerHTML = `<div class="cat-h"><span class="cat-dot" style="background:${col}"></span>
-      <h2>${esc(cat)}</h2><span class="n">${books.length}</span></div>`;
-    const grid = document.createElement("div");
-    grid.className = "grid";
-    books.forEach((b) => grid.appendChild(recCard(b)));
-    sec.appendChild(grid);
-    frag.appendChild(sec);
+    frag.appendChild(laneSec(cat, books, true));
   }
   view.replaceChildren(frag);
   window.scrollTo(0, 0);
