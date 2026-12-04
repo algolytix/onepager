@@ -17,11 +17,14 @@ const CAT_COLOR = {
   "Science": "#1f7a8c", "History & World": "#8a6d3b", "Biography": "#6a4c93",
   "Eastern Wisdom": "#c0802a", "Thinking & Writing": "#2f6f6b", "Leadership": "#b4502a",
   "Money": "#0f8e6c", "Startup & Business": "#1d6fa5",
+  // Recommended-shelf lane (batch-3)
+  "Psychology — Go Deeper": "#6d3fd6",
 };
 // Recommended-shelf lane order (batch-2 curated reading order first, then batch-1 categories).
 const REC_LANES = [
   "Science", "History & World", "Biography", "Eastern Wisdom",
   "Thinking & Writing", "Leadership", "Money", "Startup & Business",
+  "Psychology — Go Deeper",
   "Mindset & Psychology", "Thinking & Decision-Making", "Focus & Discipline",
   "Habits & Productivity", "Money & Wealth", "Communication & Influence",
   "Stoicism & Philosophy", "Spirituality, Health & Purpose",
@@ -271,7 +274,7 @@ function tile(b) {
 
 function coverInner(b) {
   const saved = state.saved.has(b.slug) ? '<div class="star">&#9733;</div>' : "";
-  const stub = !b.en ? (b.cover ? '<div class="badge">verify</div>' : '<div class="badge badge-low">verify</div>') : "";
+  const stub = (!b.en && !b.recommended) ? (b.cover ? '<div class="badge">verify</div>' : '<div class="badge badge-low">verify</div>') : "";
   const ctx = b.tag === "context" ? '<div class="badge ctx">context</div>' : "";
   const mat = b.mature ? '<div class="badge mature">18+</div>' : "";
   const img = b.cover ? `<img loading="lazy" src="${esc(b.cover)}" alt="">` : tile(b);
