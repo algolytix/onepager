@@ -88,10 +88,9 @@ function ideaShelf(cat) { return IDEA_SHELVES.find((s) => s.cat === cat); }
 // 3 distilled idea-shelves + the Sales & Marketing owned category, shown as spines the user
 // can swipe through. Colors per the approved mock: teal / purple / indigo / deep-purple.
 const SHELF_SPINES = [
-  { cat: SCI_CAT,             label: "Science of Selling",       icon: "&#128300;", color: "#1f8a8a", kind: "idea" },
-  { cat: "Sales & Marketing", label: "Sales & Marketing",        icon: "&#128200;", color: "#6a4fd0", kind: "cat"  },
-  { cat: PHIL_CAT,            label: "Big Ideas in Philosophy",  icon: "&#127963;", color: "#4b3fd6", kind: "idea" },
-  { cat: MYS_CAT,             label: "Mystics & Modern Teachers", icon: "&#128330;", color: "#3a2a6b", kind: "idea" },
+  { cat: SCI_CAT,  label: "Science of Selling",        icon: "&#128300;", color: "#1f8a8a", kind: "idea" },
+  { cat: PHIL_CAT, label: "Big Ideas in Philosophy",   icon: "&#127963;", color: "#4b3fd6", kind: "idea" },
+  { cat: MYS_CAT,  label: "Mystics & Modern Teachers", icon: "&#128330;", color: "#3a2a6b", kind: "idea" },
 ];
 function spineAvail(s) {
   return s.kind === "idea"
