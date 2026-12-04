@@ -691,11 +691,80 @@ function falconImg(cls) {
     <img class="falcon falcon-d${cls ? " " + cls : ""}" src="icons/algolytix-falcon-white.svg" alt="" aria-hidden="true">`;
 }
 
+// ---- Legal / credits / privacy copy (trilingual). EN is the authoritative/legal version. ----
+// Creator name is a user-confirmed placeholder; the public privacy contact email is NOT the
+// personal feedback address (user to provide) — shown as a clearly-marked placeholder.
+const CREATOR_NAME = "Dharmesh Rathod";
+const PRIVACY_CONTACT = "";   // set to the public Play contact email once the user confirms it
+const PRIVACY_UPDATED = "4 December 2026";
+
+const ABOUT_T = {
+  en: {
+    intro: "OnePager is a free, non-commercial reading companion built for one family and shared with love. It distills a personal library of 600+ books into short, trilingual one-pagers (English · ગુજરાતી · हिन्दी) so big ideas are easy to revisit — for grown-ups and kids alike.",
+    inLib: "in library", recommended: "recommended", languages: "languages",
+    createdBy: "Created & curated by", creatorRole: "Creator · Algolytix",
+    creditsH: "Credits & sources",
+    credits: [
+      "Book cover images and details are provided by Google Books and the Open Library — © their respective publishers and authors.",
+      "The books themselves belong to their authors and publishers. OnePager is not affiliated with or endorsed by them.",
+      "Summaries are original, written for learning, and are not a substitute for the books.",
+    ],
+    disclaimerH: "About the summaries",
+    license: "Free for personal, non-commercial use — licensed CC BY-NC (credit the creator, don't sell it).",
+    privacyLink: "Privacy policy", feedback: "Send feedback",
+    feedbackNote: "Questions or ideas? Tap Send feedback — it opens your mail app. Made with love for family and friends.",
+  },
+  gu: {
+    intro: "OnePager એક મફત, બિન-વ્યાવસાયિક વાંચન-સાથી છે — એક પરિવાર માટે બનાવેલું અને પ્રેમથી વહેંચેલું. એ 600+ પુસ્તકોની અંગત લાઇબ્રેરીને ટૂંકા, ત્રિભાષી વન-પેજર (English · ગુજરાતી · हिन्दी) માં નિચોવે છે, જેથી મોટા વિચારો ફરી જોવા સરળ બને — મોટેરાં અને બાળકો બંને માટે.",
+    inLib: "લાઇબ્રેરીમાં", recommended: "ભલામણ", languages: "ભાષાઓ",
+    createdBy: "બનાવ્યું અને પસંદ કર્યું", creatorRole: "સર્જક · Algolytix",
+    creditsH: "શ્રેય અને સ્રોત",
+    credits: [
+      "પુસ્તકોના કવર-ચિત્રો અને વિગતો Google Books અને Open Library દ્વારા પૂરા પાડવામાં આવ્યા છે — © તેમના સંબંધિત પ્રકાશકો અને લેખકો.",
+      "પુસ્તકો પોતે તેમના લેખકો અને પ્રકાશકોની માલિકીના છે. OnePager તેમની સાથે સંલગ્ન કે તેમના દ્વારા સમર્થિત નથી.",
+      "સારાંશો મૂળ છે, શીખવા માટે લખાયેલા, અને પુસ્તકોનો વિકલ્પ નથી.",
+    ],
+    disclaimerH: "સારાંશો વિશે",
+    license: "અંગત, બિન-વ્યાવસાયિક ઉપયોગ માટે મફત — CC BY-NC લાઇસન્સ (સર્જકને શ્રેય આપો, વેચો નહીં).",
+    privacyLink: "ગોપનીયતા નીતિ", feedback: "પ્રતિસાદ મોકલો",
+    feedbackNote: "પ્રશ્નો કે વિચારો? પ્રતિસાદ મોકલો પર ટૅપ કરો — એ તમારી મેઇલ એપ ખોલશે. પરિવાર અને મિત્રો માટે પ્રેમથી બનાવ્યું.",
+  },
+  hi: {
+    intro: "OnePager एक निःशुल्क, ग़ैर-व्यावसायिक पठन-साथी है — एक परिवार के लिए बनाया और प्रेम से साझा किया गया। यह 600+ पुस्तकों की निजी लाइब्रेरी को छोटे, त्रिभाषी वन-पेजर (English · ગુજરાતી · हिन्दी) में समेटता है, ताकि बड़े विचार दोबारा देखना आसान हो — बड़ों और बच्चों दोनों के लिए।",
+    inLib: "लाइब्रेरी में", recommended: "अनुशंसित", languages: "भाषाएँ",
+    createdBy: "बनाया और चुना", creatorRole: "निर्माता · Algolytix",
+    creditsH: "श्रेय और स्रोत",
+    credits: [
+      "पुस्तकों के कवर-चित्र और विवरण Google Books और Open Library द्वारा उपलब्ध कराए गए हैं — © उनके संबंधित प्रकाशक और लेखक।",
+      "पुस्तकें स्वयं उनके लेखकों और प्रकाशकों की संपत्ति हैं। OnePager उनसे संबद्ध या उनके द्वारा समर्थित नहीं है।",
+      "सारांश मूल हैं, सीखने के लिए लिखे गए, और पुस्तकों का विकल्प नहीं हैं।",
+    ],
+    disclaimerH: "सारांशों के बारे में",
+    license: "निजी, ग़ैर-व्यावसायिक उपयोग के लिए निःशुल्क — CC BY-NC लाइसेंस (निर्माता को श्रेय दें, बेचें नहीं)।",
+    privacyLink: "गोपनीयता नीति", feedback: "प्रतिक्रिया भेजें",
+    feedbackNote: "प्रश्न या विचार? प्रतिक्रिया भेजें पर टैप करें — यह आपका मेल ऐप खोलेगा। परिवार और मित्रों के लिए प्रेम से बनाया।",
+  },
+};
+// Copyright notice (short) — trilingual, as provided in the legal copy.
+const COPYRIGHT_T = {
+  en: "© 2026 " + CREATOR_NAME + " · Algolytix. App design, curation, and original summaries. Book titles, cover images, and all book content are the property of their respective authors and publishers. A free, non-commercial educational project — not affiliated with or endorsed by them.",
+  gu: "© 2026 ધર્મેશ રાઠોડ · Algolytix. એપ ડિઝાઇન, પસંદગી અને મૂળ સારાંશો. પુસ્તકોના શીર્ષક, કવર છબીઓ અને તમામ પુસ્તક-સામગ્રી તેમના સંબંધિત લેખકો અને પ્રકાશકોની માલિકીની છે. આ એક મફત, બિન-વ્યાવસાયિક શૈક્ષણિક પ્રોજેક્ટ છે — તેમની સાથે સંલગ્ન કે તેમના દ્વારા સમર્થિત નથી.",
+  hi: "© 2026 धर्मेश राठौड़ · Algolytix. ऐप डिज़ाइन, चयन और मूल सारांश। पुस्तकों के शीर्षक, कवर चित्र और समस्त पुस्तक-सामग्री उनके संबंधित लेखकों और प्रकाशकों की संपत्ति हैं। यह एक निःशुल्क, ग़ैर-व्यावसायिक शैक्षिक परियोजना है — उनसे संबद्ध या उनके द्वारा समर्थित नहीं।",
+};
+// Summaries disclaimer (one line) — trilingual, as provided.
+const DISCLAIMER_T = {
+  en: "Original summaries written for learning — a starting point, not a substitute for reading the book.",
+  gu: "શીખવા માટે લખાયેલા મૂળ સારાંશો — શરૂઆતનો આધાર, પુસ્તક વાંચવાનો વિકલ્પ નથી.",
+  hi: "सीखने के लिए लिखे गए मूल सारांश — एक शुरुआत, पुस्तक पढ़ने का विकल्प नहीं।",
+};
+
 function renderAbout() {
   state.route = "about";
   const d = state.data;
+  const t = ABOUT_T[state.lang] || ABOUT_T.en;
+  const g = SCRIPT[state.lang] || "";
   const mail = feedbackHref();
-  const initials = FEEDBACK_NAME.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
+  const initials = CREATOR_NAME.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
   view.innerHTML = `<div class="about">
     <div class="about-hero">
       <div class="ah-tile"><img src="icons/algolytix-falcon-white.svg" alt=""></div>
@@ -703,22 +772,96 @@ function renderAbout() {
       <div class="ah-by">by Algolytix</div>
     </div>
     <div class="about-body">
-      <p>500+ books, one page each. A personal reading digest — each book distilled to a single page,
-         in English, ગુજરાતી and हिन्दी, written in our own words.</p>
+      <p class="${g}">${esc(t.intro)}</p>
       <div class="stats">
-        <div class="stat"><b>${d.count}</b><span>in library</span></div>
-        <div class="stat"><b>${recsList().length}</b><span>recommended</span></div>
-        <div class="stat"><b>3</b><span>languages</span></div>
+        <div class="stat"><b>${d.count}</b><span class="${g}">${esc(t.inLib)}</span></div>
+        <div class="stat"><b>${recsList().length}</b><span class="${g}">${esc(t.recommended)}</span></div>
+        <div class="stat"><b>3</b><span class="${g}">${esc(t.languages)}</span></div>
       </div>
       <a class="creator" href="${mail}">
         <span class="av">${esc(initials)}</span>
-        <span class="ctext"><b>${esc(FEEDBACK_NAME)}</b><small>Creator &middot; Algolytix</small></span>
-        <span class="cmail"><i-mail>&#9993;</i-mail></span>
+        <span class="ctext"><b>${esc(CREATOR_NAME)}</b><small class="${g}">${esc(t.creatorRole)}</small></span>
+        <span class="cmail">&#9993;</span>
       </a>
-      <a class="fbk" href="${mail}"><span>&#9993;</span> Send feedback</a>
-      <p class="brand-note">Questions or ideas? Tap <b>Send feedback</b> — it opens your mail app, addressed to me. Made with love for family and friends.</p>
+      <a class="fbk" href="${mail}"><span>&#9993;</span> ${esc(t.feedback)}</a>
+      <p class="brand-note ${g}">${esc(t.feedbackNote)}</p>
+
+      <div class="legal-sec">
+        <h3 class="${g}">${esc(t.creditsH)}</h3>
+        <ul class="legal-list">${t.credits.map((c) => `<li class="${g}">${esc(c)}</li>`).join("")}</ul>
+      </div>
+      <div class="legal-sec">
+        <h3 class="${g}">${esc(t.disclaimerH)}</h3>
+        <p class="legal-note ${g}">${esc(DISCLAIMER_T[state.lang] || DISCLAIMER_T.en)}</p>
+      </div>
+
+      <button class="privacy-link" id="privacyLink">${esc(t.privacyLink)} &#8594;</button>
+
+      <p class="copyright ${g}">${esc(COPYRIGHT_T[state.lang] || COPYRIGHT_T.en)}</p>
+      <p class="license ${g}">${esc(t.license)}</p>
       <div class="algo-stamp"><span>An <b>Algolytix</b> app &middot; v1.0</span></div>
     </div>
+  </div>`;
+  const pl = document.getElementById("privacyLink");
+  if (pl) pl.onclick = () => { state.prevRoute = "about"; setBack(true); renderPrivacy(); };
+  window.scrollTo(0, 0);
+}
+
+const PRIVACY_T = {
+  en: {
+    title: "Privacy Policy", updated: "Last updated: " + PRIVACY_UPDATED,
+    intro: "OnePager is a free, non-commercial educational app made for families, including children.",
+    secs: [
+      ["What we collect: Nothing.", "OnePager has no user accounts, no sign-in, no ads, and no analytics or third-party tracking. We do not collect, store, or transmit any personal information about you."],
+      ["On-device storage", "The app saves a few preferences — your chosen language, light or dark theme, and any books you mark with “Add to Library” — only on your own device, using its local storage. This stays on your device and is not sent to us or anyone else. Clearing the app's data removes it."],
+      ["Fonts & content", "Book covers and all book data are bundled inside the app, so viewing them sends nothing anywhere. The app's typefaces are served by Google Fonts (fonts.googleapis.com); to deliver them, Google may receive your device's IP address and browser type, as with any site that uses a web-font service. No cookies are set for this and we receive none of it. A self-hosted-fonts build is planned to remove even this."],
+      ["Children's privacy", "Because the app collects no personal data, it collects nothing from children or anyone else. It is designed to comply with children's-privacy principles."],
+      ["Changes", "If this policy ever changes (for example, if a future version adds analytics), we will update this page and the date above."],
+    ],
+    contactH: "Contact",
+    contact: PRIVACY_CONTACT || "A public contact email will be added here before the Google Play release.",
+  },
+  gu: {
+    title: "ગોપનીયતા નીતિ", updated: "છેલ્લે અપડેટ: " + PRIVACY_UPDATED,
+    intro: "OnePager એક મફત, બિન-વ્યાવસાયિક શૈક્ષણિક એપ છે, જે પરિવારો માટે — બાળકો સહિત — બનાવેલી છે.",
+    secs: [
+      ["અમે શું એકત્ર કરીએ છીએ: કશું જ નહીં.", "OnePager માં કોઈ યુઝર એકાઉન્ટ નથી, સાઇન-ઇન નથી, જાહેરાતો નથી, અને કોઈ analytics કે ત્રીજા-પક્ષનું ટ્રેકિંગ નથી. અમે તમારી કોઈ અંગત માહિતી એકત્ર, સંગ્રહ કે પ્રસારિત કરતા નથી."],
+      ["ઉપકરણ પર સંગ્રહ", "એપ થોડીક પસંદગીઓ સાચવે છે — તમારી ભાષા, આછો કે ઘેરો થીમ, અને “Add to Library” થી માર્ક કરેલાં પુસ્તકો — ફક્ત તમારા જ ઉપકરણ પર, તેના local storage માં. એ તમારા ઉપકરણ પર જ રહે છે, અમને કે બીજા કોઈને મોકલાતું નથી. એપનો ડેટા સાફ કરવાથી એ દૂર થાય છે."],
+      ["ફૉન્ટ અને સામગ્રી", "પુસ્તકોના કવર અને તમામ પુસ્તક-ડેટા એપમાં જ બંડલ કરેલા છે, એટલે તે જોવાથી ક્યાંય કશું મોકલાતું નથી. એપના ટાઇપફેસ Google Fonts (fonts.googleapis.com) દ્વારા પૂરા પડાય છે; તે પહોંચાડવા માટે Google ને તમારા ઉપકરણનું IP સરનામું અને બ્રાઉઝર-પ્રકાર મળી શકે છે — જેમ કોઈ પણ વેબ-ફૉન્ટ વાપરતી સાઇટમાં થાય છે. એ માટે કોઈ cookies સેટ થતી નથી અને અમને એમાંથી કશું મળતું નથી. આ પણ દૂર કરવા માટે self-hosted-fonts બિલ્ડ આયોજિત છે."],
+      ["બાળકોની ગોપનીયતા", "એપ કોઈ અંગત ડેટા એકત્ર કરતી ન હોવાથી, એ બાળકો કે બીજા કોઈ પાસેથી કશું એકત્ર કરતી નથી. બાળ-ગોપનીયતા સિદ્ધાંતોને અનુસરવા માટે ડિઝાઇન કરેલી છે."],
+      ["ફેરફારો", "જો આ નીતિ ક્યારેય બદલાય (દા.ત. ભવિષ્યની આવૃત્તિ analytics ઉમેરે), તો અમે આ પાનું અને ઉપરની તારીખ અપડેટ કરીશું."],
+    ],
+    contactH: "સંપર્ક",
+    contact: PRIVACY_CONTACT || "Google Play રિલીઝ પહેલાં અહીં એક જાહેર સંપર્ક ઇમેઇલ ઉમેરાશે.",
+  },
+  hi: {
+    title: "गोपनीयता नीति", updated: "अंतिम अद्यतन: " + PRIVACY_UPDATED,
+    intro: "OnePager एक निःशुल्क, ग़ैर-व्यावसायिक शैक्षिक ऐप है, जो परिवारों के लिए — बच्चों सहित — बनाई गई है।",
+    secs: [
+      ["हम क्या एकत्र करते हैं: कुछ भी नहीं।", "OnePager में कोई यूज़र अकाउंट नहीं, साइन-इन नहीं, विज्ञापन नहीं, और कोई analytics या तीसरे-पक्ष की ट्रैकिंग नहीं है। हम आपकी कोई भी व्यक्तिगत जानकारी एकत्र, संग्रहित या प्रेषित नहीं करते।"],
+      ["डिवाइस पर संग्रह", "ऐप कुछ प्राथमिकताएँ सहेजता है — आपकी भाषा, हल्का या गहरा थीम, और “Add to Library” से चिह्नित पुस्तकें — केवल आपके ही डिवाइस पर, उसके local storage में। यह आपके डिवाइस पर ही रहता है, हमें या किसी और को नहीं भेजा जाता। ऐप का डेटा साफ़ करने पर यह हट जाता है।"],
+      ["फ़ॉन्ट और सामग्री", "पुस्तकों के कवर और सभी पुस्तक-डेटा ऐप में ही बंडल हैं, इसलिए उन्हें देखने से कहीं कुछ नहीं भेजा जाता। ऐप के टाइपफ़ेस Google Fonts (fonts.googleapis.com) द्वारा उपलब्ध कराए जाते हैं; उन्हें पहुँचाने के लिए Google को आपके डिवाइस का IP पता और ब्राउज़र-प्रकार मिल सकता है — जैसे किसी भी वेब-फ़ॉन्ट वाली साइट में होता है। इसके लिए कोई cookies सेट नहीं होतीं और हमें इसमें से कुछ नहीं मिलता। इसे भी हटाने के लिए self-hosted-fonts बिल्ड नियोजित है।"],
+      ["बच्चों की गोपनीयता", "चूँकि ऐप कोई व्यक्तिगत डेटा एकत्र नहीं करता, यह बच्चों या किसी और से कुछ भी एकत्र नहीं करता। बाल-गोपनीयता सिद्धांतों के अनुरूप डिज़ाइन किया गया है।"],
+      ["परिवर्तन", "यदि यह नीति कभी बदलती है (उदाहरण के लिए, भविष्य का संस्करण analytics जोड़ता है), तो हम इस पृष्ठ और ऊपर की तारीख़ को अद्यतन करेंगे।"],
+    ],
+    contactH: "संपर्क",
+    contact: PRIVACY_CONTACT || "Google Play रिलीज़ से पहले यहाँ एक सार्वजनिक संपर्क ईमेल जोड़ा जाएगा।",
+  },
+};
+
+function renderPrivacy() {
+  state.route = "privacy";
+  const t = PRIVACY_T[state.lang] || PRIVACY_T.en;
+  const g = SCRIPT[state.lang] || "";
+  const rt = document.getElementById("rbTitle"); if (rt) rt.textContent = t.title;
+  const secs = t.secs.map((s) =>
+    `<div class="pp-sec"><h3 class="${g}">${esc(s[0])}</h3><p class="${g}">${esc(s[1])}</p></div>`).join("");
+  view.innerHTML = `<div class="privacy">
+    <h2 class="${g}">OnePager — ${esc(t.title)}</h2>
+    <p class="pp-upd">${esc(t.updated)}</p>
+    <p class="pp-intro ${g}">${esc(t.intro)}</p>
+    ${secs}
+    <div class="pp-sec"><h3 class="${g}">${esc(t.contactH)}</h3><p class="${g}">${esc(t.contact)}</p></div>
   </div>`;
   window.scrollTo(0, 0);
 }
@@ -933,6 +1076,7 @@ function goBack() {
   else if (state.prevRoute === "recs") renderRecs();
   else if (state.prevRoute === "ideas") renderIdeasTab();
   else if (state.prevRoute === "shelf") renderIdeaShelf(state.shelfCat);
+  else if (state.prevRoute === "about") renderAbout();
   else renderHome();
 }
 
@@ -950,7 +1094,7 @@ function updateLangUI() {
   if (m) m.querySelectorAll(".op-row").forEach((r) => r.classList.toggle("on", r.dataset.l === state.lang));
 }
 function rerenderCurrent() {
-  ({ home: renderHome, recs: renderRecs, ideas: renderIdeasTab, shelf: () => renderIdeaShelf(state.shelfCat), search: renderSearch, bookmarks: renderBookmarks, about: renderAbout, detail: renderDetail }[state.route] || renderHome)();
+  ({ home: renderHome, recs: renderRecs, ideas: renderIdeasTab, shelf: () => renderIdeaShelf(state.shelfCat), search: renderSearch, bookmarks: renderBookmarks, about: renderAbout, privacy: renderPrivacy, detail: renderDetail }[state.route] || renderHome)();
 }
 
 function applyTheme() {

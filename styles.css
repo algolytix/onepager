@@ -385,6 +385,28 @@ body{
 .algo-stamp b{color:var(--indigo); font-weight:600; letter-spacing:.3px}
 :root[data-theme="dark"] .algo-stamp b{color:#b9b2ff}
 
+/* About legal sections + privacy page */
+.legal-sec{margin-top:22px; text-align:left}
+.legal-sec h3{margin:0 0 7px; font-size:13px; font-weight:700; letter-spacing:.3px; color:var(--ink)}
+.legal-list{margin:0; padding-left:18px; color:var(--muted); font-size:12.5px; line-height:1.6}
+.legal-list li{margin:0 0 6px}
+.legal-note{margin:0; color:var(--muted); font-size:12.5px; line-height:1.6; font-style:italic}
+.privacy-link{display:block; width:100%; margin:22px 0 2px; padding:12px 14px; text-align:left;
+  background:var(--surface); border:1px solid var(--line); border-radius:12px; color:var(--indigo);
+  font-size:13.5px; font-weight:600; cursor:pointer; box-shadow:var(--shadow)}
+.privacy-link:active{transform:scale(.99)}
+:root[data-theme="dark"] .privacy-link{color:#b9b2ff}
+.copyright{margin:20px 4px 0; color:var(--muted); font-size:11px; line-height:1.55; text-align:left}
+.license{margin:8px 4px 0; color:var(--muted); font-size:11px; line-height:1.55; text-align:left}
+
+.privacy{max-width:440px; margin:0 auto; padding:18px 16px 36px; text-align:left}
+.privacy h2{margin:0 0 4px; font-family:"Noto Serif",serif; font-size:20px}
+.privacy .pp-upd{margin:0 0 14px; color:var(--muted); font-size:12px}
+.privacy .pp-intro{margin:0 0 16px; font-size:14px; line-height:1.6}
+.privacy .pp-sec{margin:0 0 15px}
+.privacy .pp-sec h3{margin:0 0 5px; font-size:14px; font-weight:700}
+.privacy .pp-sec p{margin:0; color:var(--muted); font-size:13px; line-height:1.62}
+
 .hi{font-family:"Noto Serif Devanagari","Noto Sans Devanagari",serif}
 
 /* ===== aside card: light-blue tint + page-curl corner + bold labels (all languages) ===== */
