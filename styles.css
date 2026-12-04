@@ -298,6 +298,65 @@ body{
 .catchip.rec{color:var(--gold-deep); border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
 .catchip.rec.on{background:var(--gold); color:#3a2a00; border-color:var(--gold)}
 
+/* ---- Home redesign (Option C): 3-tab switcher, standing-book shelves, slim idea strip ---- */
+.tabbar{position:sticky; top:54px; z-index:19; display:flex; gap:4px;
+  margin:-14px -14px 10px; padding:8px 14px; background:var(--indigo);
+  box-shadow:0 2px 8px rgba(30,25,80,.14)}
+.tb-tab{flex:1; border:0; background:transparent; color:rgba(255,255,255,.80);
+  font-size:13.5px; font-weight:600; letter-spacing:.2px; padding:9px 6px; border-radius:999px;
+  cursor:pointer; transition:background .15s, color .15s; white-space:nowrap}
+.tb-tab:active{transform:scale(.97)}
+.tb-tab.on{background:#fff; color:var(--indigo); box-shadow:0 1px 4px rgba(0,0,0,.16)}
+
+.catstrip.nostick{position:static; top:auto; margin-top:0}
+
+.rail-head{font-size:11.5px; font-weight:700; letter-spacing:.5px; text-transform:uppercase;
+  color:var(--muted); margin:14px 2px 6px}
+
+/* slim idea-of-the-day strip */
+.idea-strip{background:var(--surface); border:1px solid var(--line); border-radius:12px;
+  padding:10px 12px; margin:2px 0 4px; box-shadow:var(--shadow); cursor:pointer}
+.idea-strip .is-row{display:flex; align-items:center; gap:8px}
+.idea-strip .is-bulb{font-size:15px; flex:none; line-height:1}
+.idea-strip .is-lbl{font-size:10.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase;
+  color:var(--gold-deep); flex:none; white-space:nowrap}
+.idea-strip .is-quote{flex:1; min-width:0; font-size:13px; color:var(--muted);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.idea-strip .is-chev{flex:none; color:var(--muted); font-size:10px}
+.idea-strip.open{cursor:default}
+.idea-strip .is-full{margin:9px 2px 7px; font-family:"Noto Serif",serif; font-style:italic;
+  font-size:15px; line-height:1.5; cursor:default}
+.idea-strip .is-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.idea-strip .is-from{font-size:12px; color:var(--muted); cursor:pointer}
+.idea-strip .is-bell{border:1px solid var(--line); background:var(--bg); color:var(--muted);
+  font-size:11px; padding:5px 11px; border-radius:999px; cursor:pointer; white-space:nowrap}
+.idea-strip .is-bell.on{border-color:var(--gold); color:var(--gold-deep)}
+
+/* standing-book shelf rail */
+.ideas-head{margin:4px 2px 2px}
+.ideas-head h2{margin:0; font-family:"Noto Serif",serif; font-size:19px}
+.ideas-head p{margin:3px 0 0; color:var(--muted); font-size:13px}
+.rail-wrap{position:relative; margin:0 -14px}
+.rail-wrap.big{margin-top:10px}
+.spine-rail{display:flex; gap:14px; align-items:flex-end; overflow-x:auto;
+  -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:8px 14px 20px}
+.spine-rail::-webkit-scrollbar{display:none}
+.rail-wrap::after{content:""; position:absolute; left:14px; right:14px; bottom:9px; height:3px;
+  border-radius:3px; background:color-mix(in srgb,var(--indigo) 22%,var(--line));
+  box-shadow:0 3px 7px rgba(30,25,80,.16)}
+.spine{flex:none; width:108px; height:156px; border:0; cursor:pointer; position:relative;
+  border-radius:3px 7px 7px 3px; padding:12px 9px 11px; color:#fff;
+  background:linear-gradient(90deg, color-mix(in srgb,var(--spine) 72%,#000) 0 7px, var(--spine) 7px 100%);
+  display:flex; flex-direction:column; align-items:center; gap:7px;
+  box-shadow:0 7px 11px rgba(30,25,80,.22), inset 0 0 0 1px rgba(255,255,255,.07)}
+.spine:active{transform:translateY(1px) scale(.99)}
+.spine .sp-icon{font-size:17px; line-height:1; filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.spine .sp-name{writing-mode:vertical-rl; text-orientation:mixed; flex:1; text-align:left;
+  font-family:"Noto Serif",serif; font-weight:600; font-size:12.5px; letter-spacing:.3px;
+  line-height:1.2; text-shadow:0 1px 2px rgba(0,0,0,.28); overflow:hidden}
+.spine .sp-pages{position:absolute; top:6px; bottom:6px; right:3px; width:5px; border-radius:2px;
+  background:repeating-linear-gradient(90deg,#f7f2e4 0 1px,#e7dfc8 1px 2px)}
+
 /* ===== About: real Algolytix logo + creator card + feedback ===== */
 .falcon{height:46px; width:auto; vertical-align:middle; display:inline-block}
 .falcon.sm{height:18px}

@@ -84,6 +84,21 @@ const IDEA_SHELVES = [
 ];
 function ideaShelf(cat) { return IDEA_SHELVES.find((s) => s.cat === cat); }
 
+// Featured "standing book" spines for the Ideas rail (approved home redesign, Option C).
+// 3 distilled idea-shelves + the Sales & Marketing owned category, shown as spines the user
+// can swipe through. Colors per the approved mock: teal / purple / indigo / deep-purple.
+const SHELF_SPINES = [
+  { cat: SCI_CAT,             label: "Science of Selling",       icon: "&#128300;", color: "#1f8a8a", kind: "idea" },
+  { cat: "Sales & Marketing", label: "Sales & Marketing",        icon: "&#128200;", color: "#6a4fd0", kind: "cat"  },
+  { cat: PHIL_CAT,            label: "Big Ideas in Philosophy",  icon: "&#127963;", color: "#4b3fd6", kind: "idea" },
+  { cat: MYS_CAT,             label: "Mystics & Modern Teachers", icon: "&#128330;", color: "#3a2a6b", kind: "idea" },
+];
+function spineAvail(s) {
+  return s.kind === "idea"
+    ? ideaCards(s.cat).length > 0
+    : (state.data.books || []).some((b) => b.category === s.cat || (b.shelves || []).includes(s.cat));
+}
+
 const state = {
   data: null,
   lang: localStorage.getItem("op_lang") || "en",
@@ -114,6 +129,17 @@ function findBook(slug) {
 function addedRecs() { return recsList().filter((b) => state.added.has(b.slug)); }
 
 const IDEA_OF_DAY = { en: "Idea of the day", gu: "આજનો વિચાર", hi: "आज का विचार" };
+// Top-level nav + home labels (approved home redesign). Trilingual via the existing i18n.
+const UI = {
+  library:     { en: "Library",          gu: "લાઇબ્રેરી",   hi: "लाइब्रेरी" },
+  recommended: { en: "Recommended",      gu: "ભલામણ",       hi: "सुझाव" },
+  ideas:       { en: "Ideas",            gu: "વિચારો",       hi: "विचार" },
+  shelves:     { en: "Big-idea shelves", gu: "મોટા વિચારો",  hi: "बड़े विचार" },
+  shelvesSub:  { en: "Tap a shelf to open its distilled ideas.",
+                 gu: "એના સારભૂત વિચારો ખોલવા શેલ્ફ પર ટૅપ કરો.",
+                 hi: "इसके सार विचार खोलने के लिए शेल्फ़ पर टैप करें।" },
+};
+const uiL = (k) => (UI[k] || {})[state.lang] || (UI[k] || {}).en || k;
 const BIG_LABEL = { en: "The one big thing", gu: "સૌથી મહત્ત્વની વાત", hi: "सबसे ज़रूरी बात" };
 const REMIND = { en: ["Remind me daily", "Reminder on"], gu: ["રોજ યાદ કરાવો", "રિમાઇન્ડર ચાલુ"], hi: ["रोज़ याद दिलाएँ", "रिमाइंडर चालू"] };
 
@@ -291,41 +317,127 @@ function card(b) {
   return el;
 }
 
-function catStrip() {
+// Top-level 3-tab segmented switcher (Library · Recommended · Ideas). Active = white pill on purple.
+function tabBar(active) {
+  const bar = document.createElement("div");
+  bar.className = "tabbar";
+  const tab = (key, on, go) => {
+    const b = document.createElement("button");
+    b.className = "tb-tab" + (on ? " on" : "");
+    b.textContent = uiL(key);
+    b.onclick = go;
+    return b;
+  };
+  bar.appendChild(tab("library", active === "library",
+    () => { state.catFilter = null; setBack(false); openSearchBar(false); renderHome(); }));
+  if (recsList().length) {
+    bar.appendChild(tab("recommended", active === "recs",
+      () => { setBack(false); openSearchBar(false); renderRecs(); }));
+  }
+  if (SHELF_SPINES.some(spineAvail)) {
+    bar.appendChild(tab("ideas", active === "ideas",
+      () => { setBack(false); openSearchBar(false); state.catFilter = null; renderIdeasTab(); }));
+  }
+  return bar;
+}
+
+// Library-tab category filter chips: "Library" (all owned) + each category.
+function catChips() {
   const d = state.data;
   const strip = document.createElement("div");
-  strip.className = "catstrip";
-  const chip = (label, active, onclick, cls = "") => {
+  strip.className = "catstrip nostick";
+  const chip = (label, active, onclick) => {
     const b = document.createElement("button");
-    b.className = "catchip" + (active ? " on" : "") + (cls ? " " + cls : "");
+    b.className = "catchip" + (active ? " on" : "");
     b.innerHTML = label;
     b.onclick = onclick;
     return b;
   };
-  strip.appendChild(chip(`All <span class="cc-n">${d.count}</span>`,
+  strip.appendChild(chip(`${esc(uiL("library"))} <span class="cc-n">${d.count}</span>`,
     state.catFilter === null && state.route === "home",
     () => { state.catFilter = null; setBack(false); openSearchBar(false); renderHome(); }));
   for (const cat of d.categories) {
     const n = d.books.filter((b) => b.category === cat || (b.shelves || []).includes(cat)).length;
     if (!n) continue;
     const col = CAT_COLOR[cat] || "#4b3fd6";
-    const b = chip(`<span class="cc-dot" style="background:${col}"></span>${esc(cat)}`,
+    strip.appendChild(chip(`<span class="cc-dot" style="background:${col}"></span>${esc(cat)}`,
       state.catFilter === cat && state.route === "home",
-      () => { state.catFilter = cat; setBack(false); openSearchBar(false); renderHome(); });
-    strip.appendChild(b);
-  }
-  for (const sh of IDEA_SHELVES) {
-    if (!ideaCards(sh.cat).length) continue;
-    const label = sh.cat.replace(/^(The|Big Ideas in) | & Modern Teachers$/g, "");
-    strip.appendChild(chip(`${sh.icon} ${esc(label)}`,
-      state.route === "shelf" && state.shelfCat === sh.cat,
-      () => { setBack(false); openSearchBar(false); state.catFilter = null; renderIdeaShelf(sh.cat); }, "sci"));
-  }
-  if (recsList().length) {
-    strip.appendChild(chip(`&#10022; Recommended`, state.route === "recs",
-      () => { setBack(false); openSearchBar(false); renderRecs(); }, "rec"));
+      () => { state.catFilter = cat; setBack(false); openSearchBar(false); renderHome(); }));
   }
   return strip;
+}
+
+// Horizontally-scrollable row of "standing book" spines (the signature idea-shelf treatment).
+function spineRail(big) {
+  const wrap = document.createElement("div");
+  wrap.className = "rail-wrap" + (big ? " big" : "");
+  const rail = document.createElement("div");
+  rail.className = "spine-rail";
+  SHELF_SPINES.filter(spineAvail).forEach((s) => {
+    const el = document.createElement("button");
+    el.className = "spine";
+    el.style.setProperty("--spine", s.color);
+    el.innerHTML = `<span class="sp-icon">${s.icon}</span>
+      <span class="sp-name">${esc(s.label)}</span>
+      <span class="sp-pages" aria-hidden="true"></span>`;
+    el.onclick = () => {
+      setBack(false); openSearchBar(false);
+      if (s.kind === "idea") renderIdeaShelf(s.cat);
+      else { state.catFilter = s.cat; renderHome(); }
+    };
+    rail.appendChild(el);
+  });
+  wrap.appendChild(rail);
+  return wrap;
+}
+
+// Slim one-line "idea of the day" strip; taps open to the full quote + source + reminder.
+function ideaStrip() {
+  const it = ideaForSeed(daySeed());
+  if (!it || !it.text) return null;
+  const el = document.createElement("div");
+  el.className = "idea-strip";
+  const draw = (open) => {
+    el.classList.toggle("open", open);
+    const lbl = esc(IDEA_OF_DAY[state.lang] || IDEA_OF_DAY.en);
+    if (open) {
+      const on = localStorage.getItem("op_idea_notify") === "1";
+      const base = (REMIND[state.lang] || REMIND.en)[on ? 1 : 0];
+      const rl = on ? base + " · " + (LANGCODE[reminderLang()] || "") : base;
+      el.innerHTML = `<div class="is-row"><span class="is-bulb">&#128161;</span>
+          <span class="is-lbl">${lbl}</span><span class="is-chev">&#9652;</span></div>
+        <p class="is-full">&ldquo;${esc(it.text)}&rdquo;</p>
+        <div class="is-foot"><span class="is-from">${esc(it.book.title)} &middot; ${esc(it.book.author)}</span>
+          <button class="is-bell${on ? " on" : ""}" id="ideaBell">${esc(rl)}</button></div>`;
+      el.querySelector(".is-from").onclick = (e) => { e.stopPropagation(); openDetail(it.book.slug); };
+      el.querySelector("#ideaBell").onclick = (e) => { e.stopPropagation(); openReminderSheet(); };
+    } else {
+      el.innerHTML = `<div class="is-row"><span class="is-bulb">&#128161;</span>
+        <span class="is-lbl">${lbl}</span>
+        <span class="is-quote">${esc(it.text)}</span>
+        <span class="is-chev">&#9662;</span></div>`;
+    }
+    el.querySelector(".is-row").onclick = () => draw(!open);
+  };
+  draw(false);
+  return el;
+}
+
+// Ideas tab: the standing-book shelves as the primary (full) view.
+function renderIdeasTab() {
+  state.route = "ideas";
+  state.catFilter = null;
+  setBack(false);
+  clearReadBar();
+  const frag = document.createDocumentFragment();
+  frag.appendChild(tabBar("ideas"));
+  const head = document.createElement("div");
+  head.className = "ideas-head";
+  head.innerHTML = `<h2>${esc(uiL("shelves"))}</h2><p>${esc(uiL("shelvesSub"))}</p>`;
+  frag.appendChild(head);
+  frag.appendChild(spineRail(true));
+  view.replaceChildren(frag);
+  window.scrollTo(0, 0);
 }
 
 function ideaCards(cat) {
@@ -361,34 +473,21 @@ function renderHome() {
   clearReadBar();
   const d = state.data;
   const frag = document.createDocumentFragment();
-  frag.appendChild(catStrip());
+  frag.appendChild(tabBar("library"));
+  frag.appendChild(catChips());
 
   const added = addedRecs();
   const cats = state.catFilter ? [state.catFilter] : d.categories;
 
   if (!state.catFilter) {
-    const recN = recsList().length;
-    const total = d.count + recN;
-    const hero = document.createElement("div");
-    hero.className = "count-hero";
-    hero.innerHTML = `<div class="big-n">${total}</div>
-      <p>books &middot; ${d.count} in your library + ${recN} recommended to read</p>`;
-    frag.appendChild(hero);
-    const ht = document.getElementById("heroTag");
-    if (ht) ht.textContent = (total >= 500 ? "500+" : "400+") + " books";
-    const ih = renderIdeaHero();
-    if (ih) frag.appendChild(ih);
-    for (const sh of IDEA_SHELVES) {
-      const n = ideaCards(sh.cat).length;
-      if (!n) continue;
-      const sb = document.createElement("div");
-      sb.className = "sci-banner";
-      sb.innerHTML = `<div class="sb-emoji">${sh.icon}</div>
-        <div class="sb-c"><div class="sb-t">${esc(sh.cat)}</div>
-          <div class="sb-s">${esc(sh.sub)} &middot; ${n} cards</div></div>
-        <div class="sb-go">&#8594;</div>`;
-      sb.onclick = () => { setBack(false); openSearchBar(false); state.catFilter = null; renderIdeaShelf(sh.cat); };
-      frag.appendChild(sb);
+    const strip = ideaStrip();
+    if (strip) frag.appendChild(strip);
+    if (SHELF_SPINES.some(spineAvail)) {
+      const rh = document.createElement("div");
+      rh.className = "rail-head";
+      rh.textContent = uiL("shelves");
+      frag.appendChild(rh);
+      frag.appendChild(spineRail());
     }
   }
 
@@ -446,7 +545,7 @@ function renderRecs() {
   const d = state.data;
   const recs = recsList();
   const frag = document.createDocumentFragment();
-  frag.appendChild(catStrip());
+  frag.appendChild(tabBar("recs"));
 
   const intro = document.createElement("div");
   intro.className = "recs-intro";
@@ -487,7 +586,7 @@ function renderIdeaShelf(cat) {
   clearReadBar();
   const tab = state.shelfTab[cat] === "practice" ? "practice" : "ideas";
   const frag = document.createDocumentFragment();
-  frag.appendChild(catStrip());
+  frag.appendChild(tabBar("ideas"));
 
   const hero = document.createElement("div");
   hero.className = "sci-hero";
@@ -832,6 +931,7 @@ function goBack() {
   if (state.prevRoute === "search") { openSearchBar(true); renderSearch(); }
   else if (state.prevRoute === "bookmarks") renderBookmarks();
   else if (state.prevRoute === "recs") renderRecs();
+  else if (state.prevRoute === "ideas") renderIdeasTab();
   else if (state.prevRoute === "shelf") renderIdeaShelf(state.shelfCat);
   else renderHome();
 }
@@ -850,7 +950,7 @@ function updateLangUI() {
   if (m) m.querySelectorAll(".op-row").forEach((r) => r.classList.toggle("on", r.dataset.l === state.lang));
 }
 function rerenderCurrent() {
-  ({ home: renderHome, recs: renderRecs, shelf: () => renderIdeaShelf(state.shelfCat), search: renderSearch, bookmarks: renderBookmarks, about: renderAbout, detail: renderDetail }[state.route] || renderHome)();
+  ({ home: renderHome, recs: renderRecs, ideas: renderIdeasTab, shelf: () => renderIdeaShelf(state.shelfCat), search: renderSearch, bookmarks: renderBookmarks, about: renderAbout, detail: renderDetail }[state.route] || renderHome)();
 }
 
 function applyTheme() {
