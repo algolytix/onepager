@@ -12,10 +12,29 @@ const CAT_COLOR = {
   "Sales & Marketing": "#a83e63",
   "The Science of Selling": "#4b3fd6",
   "Big Ideas in Philosophy": "#4b3fd6",
+  "Mystics & Modern Teachers": "#4b3fd6",
 };
 
 const SCI_CAT = "The Science of Selling";
 const PHIL_CAT = "Big Ideas in Philosophy";
+const MYS_CAT = "Mystics & Modern Teachers";
+
+// Go-deeper (Layer 2) render schemas per shelf: ordered {key, type, lbl} where
+// type is "para" (heading+paragraph), "quote" (in_their_words), "cr" (claim/reply), "q" (highlighted prompt).
+const DEEP_PHIL = [
+  { key: "worked_example", type: "para", lbl: "eg" },
+  { key: "in_their_words", type: "quote" },
+  { key: "the_objection", type: "cr", lbl: "obj" },
+  { key: "why_it_matters", type: "para", lbl: "why" },
+  { key: "a_question_to_sit_with", type: "q", lbl: "q" },
+];
+const DEEP_MYS = [
+  { key: "the_practice", type: "para", lbl: "practice", bookLbl: "bookarg" },
+  { key: "in_their_words", type: "quote" },
+  { key: "the_critique", type: "cr", lbl: "crit" },
+  { key: "why_it_resonates", type: "para", lbl: "resonate" },
+  { key: "a_practice_to_try", type: "q", lbl: "trypractice" },
+];
 
 // Reusable "distilled ideas" shelves: a 2-way toggle shelf (ideas | in-practice),
 // their cards sit in a category that is NOT in d.categories (reached via their own chip).
@@ -28,7 +47,7 @@ const IDEA_SHELVES = [
     practice: ["spin-selling", "the-challenger-sale", "influence", "pre-suasion",
       "never-split-the-difference", "gap-selling", "to-sell-is-human",
       "made-to-stick", "how-to-win-friends-influence-people"],
-    moreShelf: "Sales & Marketing",
+    moreShelf: "Sales & Marketing", deepSchema: DEEP_PHIL,
   },
   {
     cat: PHIL_CAT, sub: "the questions that won't go away", icon: "&#127963;",
@@ -39,7 +58,13 @@ const IDEA_SHELVES = [
       "nausea", "all-men-are-mortal", "notes-from-underground",
       "a-treatise-of-human-nature", "the-varieties-of-religious-experience-a-study-in-human-natur",
       "the-courage-to-be-disliked", "chanakya-neeti", "the-denial-of-death"],
-    moreShelf: null,
+    moreShelf: null, deepSchema: DEEP_PHIL,
+  },
+  {
+    cat: MYS_CAT, sub: "living wisdom, in their own words", icon: "&#128330;",
+    single: true, deepSchema: DEEP_MYS,
+    ideasIntro: (n) => `${n} teachers and their core books. Open a card, then tap “Go deeper” for the practice, an honest critique, and a practice to try.`,
+    banner: "Living teachers and mystics — their ideas and practices, in their own words. This is spiritual teaching, not academic philosophy: take what speaks to you, question the rest.",
   },
 ];
 function ideaShelf(cat) { return IDEA_SHELVES.find((s) => s.cat === cat); }
@@ -236,8 +261,9 @@ function coverInner(b) {
   const saved = state.saved.has(b.slug) ? '<div class="star">&#9733;</div>' : "";
   const stub = !b.en ? (b.cover ? '<div class="badge">verify</div>' : '<div class="badge badge-low">verify</div>') : "";
   const ctx = b.tag === "context" ? '<div class="badge ctx">context</div>' : "";
+  const mat = b.mature ? '<div class="badge mature">18+</div>' : "";
   const img = b.cover ? `<img loading="lazy" src="${esc(b.cover)}" alt="">` : tile(b);
-  return img + saved + stub + ctx;
+  return img + saved + stub + ctx + mat;
 }
 
 function card(b) {
@@ -275,7 +301,7 @@ function catStrip() {
   }
   for (const sh of IDEA_SHELVES) {
     if (!ideaCards(sh.cat).length) continue;
-    const label = sh.cat.replace(/^(The|Big Ideas in) /, "");
+    const label = sh.cat.replace(/^(The|Big Ideas in) | & Modern Teachers$/g, "");
     strip.appendChild(chip(`${sh.icon} ${esc(label)}`,
       state.route === "shelf" && state.shelfCat === sh.cat,
       () => { setBack(false); openSearchBar(false); state.catFilter = null; renderIdeaShelf(sh.cat); }, "sci"));
@@ -446,14 +472,23 @@ function renderIdeaShelf(cat) {
     <p class="sci-sub">${esc(sh.sub)}</p>`;
   frag.appendChild(hero);
 
-  const seg = document.createElement("div");
-  seg.className = "sci-seg";
-  seg.innerHTML = `<button class="ss-btn${tab === "ideas" ? " on" : ""}" data-t="ideas">${esc(sh.tab1)}</button>
-    <button class="ss-btn${tab === "practice" ? " on" : ""}" data-t="practice">${esc(sh.tab2)}</button>`;
-  seg.querySelectorAll(".ss-btn").forEach((b) => {
-    b.onclick = () => { state.shelfTab[cat] = b.dataset.t; renderIdeaShelf(cat); };
-  });
-  frag.appendChild(seg);
+  if (sh.banner) {
+    const ban = document.createElement("div");
+    ban.className = "shelf-banner";
+    ban.textContent = sh.banner;
+    frag.appendChild(ban);
+  }
+
+  if (!sh.single) {
+    const seg = document.createElement("div");
+    seg.className = "sci-seg";
+    seg.innerHTML = `<button class="ss-btn${tab === "ideas" ? " on" : ""}" data-t="ideas">${esc(sh.tab1)}</button>
+      <button class="ss-btn${tab === "practice" ? " on" : ""}" data-t="practice">${esc(sh.tab2)}</button>`;
+    seg.querySelectorAll(".ss-btn").forEach((b) => {
+      b.onclick = () => { state.shelfTab[cat] = b.dataset.t; renderIdeaShelf(cat); };
+    });
+    frag.appendChild(seg);
+  }
 
   const intro = document.createElement("p");
   intro.className = "sci-intro";
@@ -585,9 +620,12 @@ const LABELS = {
 const CONTEXT = { en: "Context", gu: "સંદર્ભ", hi: "संदर्भ" };
 // "Go deeper" (Layer 2) section labels — UI chrome, not translated by the content pipeline.
 const DEEP = {
-  en: { go: "Go deeper", eg: "A worked example", words: "In their words", obj: "The objection", rep: "The reply", why: "Why it matters", q: "A question to sit with" },
-  gu: { go: "વધુ ઊંડાણમાં", eg: "એક ઉદાહરણ", words: "એમના શબ્દોમાં", obj: "સામેની દલીલ", rep: "જવાબ", why: "શા માટે મહત્ત્વનું", q: "વિચારવા જેવો પ્રશ્ન" },
-  hi: { go: "और गहराई में", eg: "एक उदाहरण", words: "उनके शब्दों में", obj: "आपत्ति", rep: "उत्तर", why: "यह क्यों मायने रखता है", q: "सोचने के लिए एक सवाल" },
+  en: { go: "Go deeper", eg: "A worked example", words: "In their words", obj: "The objection", rep: "The reply", why: "Why it matters", q: "A question to sit with",
+        practice: "The practice", bookarg: "The book's argument", crit: "The critique", resonate: "Why it resonates", trypractice: "A practice to try" },
+  gu: { go: "વધુ ઊંડાણમાં", eg: "એક ઉદાહરણ", words: "એમના શબ્દોમાં", obj: "સામેની દલીલ", rep: "જવાબ", why: "શા માટે મહત્ત્વનું", q: "વિચારવા જેવો પ્રશ્ન",
+        practice: "અભ્યાસ", bookarg: "પુસ્તકની દલીલ", crit: "ટીકા", resonate: "શા માટે દિલને સ્પર્શે છે", trypractice: "અજમાવવા જેવો અભ્યાસ" },
+  hi: { go: "और गहराई में", eg: "एक उदाहरण", words: "उनके शब्दों में", obj: "आपत्ति", rep: "उत्तर", why: "यह क्यों मायने रखता है", q: "सोचने के लिए एक सवाल",
+        practice: "अभ्यास", bookarg: "पुस्तक का तर्क", crit: "आलोचना", resonate: "यह क्यों दिल को छूता है", trypractice: "आज़माने के लिए एक अभ्यास" },
 };
 const LANG_NOTE = {
   gu: "આ પુસ્તકનો ગુજરાતી સારાંશ હજી તૈયાર નથી — અત્યારે English માં બતાવ્યું છે.",
@@ -644,24 +682,33 @@ function renderDetail() {
   const guNote = (state.lang !== "en" && !has[state.lang] && has.en)
     ? `<div class="notice${SCRIPT[state.lang] || ""}">${LANG_NOTE[state.lang] || ""}</div>` : "";
 
-  // Layer 2 — collapsible "Go deeper" (tiered idea cards)
+  // Layer 2 — collapsible "Go deeper" (tiered idea cards), rendered from the shelf's schema
   const dp = c && c.deeper;
+  const schema = (ideaShelf(b.category) || {}).deepSchema;
   let deeperBlock = "";
-  if (dp) {
+  if (dp && schema) {
     const dl = DEEP[lang] || DEEP.en;
-    const iw = dp.in_their_words || {};
-    const ob = dp.the_objection || {};
+    const parts = schema.map((f) => {
+      const v = dp[f.key];
+      if (!v) return "";
+      if (f.type === "quote") {
+        return v.quote ? `<blockquote class="dp-quote${gcls}">${esc(v.quote)}${v.cite ? `<cite>${esc(v.cite)}</cite>` : ""}</blockquote>` : "";
+      }
+      if (f.type === "cr") {
+        return (v.claim || v.reply) ? `<div class="dp-obj">
+          ${v.claim ? `<div class="sec-h">${esc(dl[f.lbl])}</div><p class="${gcls}">${esc(v.claim)}</p>` : ""}
+          ${v.reply ? `<div class="sec-h">${esc(dl.rep)}</div><p class="${gcls}">${esc(v.reply)}</p>` : ""}</div>` : "";
+      }
+      if (f.type === "q") {
+        return `<div class="dp-q${gcls}"><span class="dq-k">${esc(dl[f.lbl])}</span> ${esc(v)}</div>`;
+      }
+      // "para": a heading + paragraph (book cards relabel the_practice -> the book's argument)
+      const label = (f.bookLbl && b.book) ? dl[f.bookLbl] : dl[f.lbl];
+      return `<div class="sec-h">${esc(label)}</div><p class="${gcls}">${esc(v)}</p>`;
+    }).join("");
     deeperBlock = `
       <button class="deeper-btn" id="deeperBtn" aria-expanded="false"><span class="dp-caret">&#9656;</span> ${esc(dl.go)}</button>
-      <div class="deeper" id="deeperPanel" hidden>
-        ${dp.worked_example ? `<div class="sec-h">${esc(dl.eg)}</div><p class="${gcls}">${esc(dp.worked_example)}</p>` : ""}
-        ${iw.quote ? `<blockquote class="dp-quote${gcls}">${esc(iw.quote)}${iw.cite ? `<cite>${esc(iw.cite)}</cite>` : ""}</blockquote>` : ""}
-        ${(ob.claim || ob.reply) ? `<div class="dp-obj">
-          ${ob.claim ? `<div class="sec-h">${esc(dl.obj)}</div><p class="${gcls}">${esc(ob.claim)}</p>` : ""}
-          ${ob.reply ? `<div class="sec-h">${esc(dl.rep)}</div><p class="${gcls}">${esc(ob.reply)}</p>` : ""}</div>` : ""}
-        ${dp.why_it_matters ? `<div class="sec-h">${esc(dl.why)}</div><p class="${gcls}">${esc(dp.why_it_matters)}</p>` : ""}
-        ${dp.a_question_to_sit_with ? `<div class="dp-q${gcls}"><span class="dq-k">${esc(dl.q)}</span> ${esc(dp.a_question_to_sit_with)}</div>` : ""}
-      </div>`;
+      <div class="deeper" id="deeperPanel" hidden>${parts}</div>`;
   }
 
   const recBanner = isRec

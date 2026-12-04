@@ -416,6 +416,12 @@ body{
   text-transform:uppercase; color:var(--indigo); margin-bottom:5px}
 :root[data-theme="dark"] .dp-q .dq-k{color:#b4aaff}
 
+/* shelf honesty banner (Mystics & Modern Teachers) */
+.shelf-banner{margin:2px 2px 16px; padding:12px 15px; border-radius:12px; font-size:12.5px; line-height:1.5;
+  color:var(--muted); background:color-mix(in srgb,var(--indigo) 7%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--indigo) 18%,var(--line))}
+.badge.mature{background:rgba(192,80,42,.92); color:#fff; font-weight:700}
+
 /* sub-section headers inside a shelf (Sales & Marketing A-D groups) */
 .subhead{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase;
   letter-spacing:.05em; margin:14px 2px 8px}
