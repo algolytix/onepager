@@ -1113,6 +1113,7 @@ function renderAbout() {
       </div>
 
       <button class="privacy-link" id="privacyLink">${esc(t.privacyLink)} &#8594;</button>
+      <button class="privacy-link" id="replayIntro">${esc((ONB_T[state.lang] || ONB_T.en).replay)} &#8594;</button>
 
       <p class="copyright ${g}">${esc(COPYRIGHT_T[state.lang] || COPYRIGHT_T.en)}</p>
       <p class="license ${g}">${esc(t.license)}</p>
@@ -1121,6 +1122,8 @@ function renderAbout() {
   </div>`;
   const pl = document.getElementById("privacyLink");
   if (pl) pl.onclick = () => { state.prevRoute = "about"; setBack(true); renderPrivacy(); };
+  const ri = document.getElementById("replayIntro");
+  if (ri) ri.onclick = () => showOnboarding(true);
   window.scrollTo(0, 0);
 }
 
@@ -1924,6 +1927,65 @@ function hideSplash() {
   setTimeout(() => sp.remove(), 1600);
 }
 
+// ---- First-run onboarding (3 screens, shown ONCE; device-level flag op_onboarded) ----
+const ONB_T = {
+  en: {
+    slides: [
+      { t: "Welcome to OnePager", b: "A trilingual reading digest — 617 great books, each distilled to a single page you can finish in minutes." },
+      { t: "Three languages", b: "English · ગુજરાતી · हिन्दी. Read any book in any of them, and switch anytime with the globe." },
+      { t: "Make it yours", b: "Create your profile — just a name and a colour. Your reading, streak and saved books stay on this device, private to you." },
+    ], skip: "Skip", next: "Next", getStarted: "Get started", replay: "Replay intro" },
+  gu: {
+    slides: [
+      { t: "OnePager માં આપનું સ્વાગત છે", b: "એક ત્રિભાષી વાંચન-સાર — 617 ઉત્તમ પુસ્તકો, દરેક એક જ પાનામાં નિચોવેલું જે થોડી મિનિટોમાં પૂરું થાય." },
+      { t: "ત્રણ ભાષાઓ", b: "English · ગુજરાતી · हिन्दी. કોઈ પણ પુસ્તક કોઈ પણ ભાષામાં વાંચો, અને ગ્લોબથી ગમે ત્યારે બદલો." },
+      { t: "એને તમારું બનાવો", b: "તમારી પ્રોફાઇલ બનાવો — ફક્ત એક નામ અને રંગ. તમારું વાંચન, શૃંખલા અને સાચવેલાં પુસ્તકો આ ઉપકરણ પર જ, ફક્ત તમારા માટે રહે છે." },
+    ], skip: "છોડો", next: "આગળ", getStarted: "શરૂ કરો", replay: "ઇન્ટ્રો ફરી જુઓ" },
+  hi: {
+    slides: [
+      { t: "OnePager में आपका स्वागत है", b: "एक त्रिभाषी पठन-सार — 617 बेहतरीन पुस्तकें, हर एक एक ही पन्ने में समेटी गई जो कुछ मिनटों में पूरी हो." },
+      { t: "तीन भाषाएँ", b: "English · ગુજરાતી · हिन्दी. कोई भी पुस्तक किसी भी भाषा में पढ़ें, और ग्लोब से कभी भी बदलें." },
+      { t: "इसे अपना बनाएँ", b: "अपनी प्रोफ़ाइल बनाएँ — बस एक नाम और एक रंग. आपका पठन, श्रृंखला और सहेजी पुस्तकें इसी डिवाइस पर, केवल आपके लिए रहती हैं." },
+    ], skip: "छोड़ें", next: "आगे", getStarted: "शुरू करें", replay: "इंट्रो फिर देखें" },
+};
+function onbArt(i) {
+  if (i === 0) return `<img class="onb-falcon" src="icons/algolytix-falcon-white.svg" alt="">`;
+  if (i === 1) return `<div class="onb-globe">&#127760;</div><div class="onb-langs">English &middot; ગુજરાતી &middot; हिन्दी</div>`;
+  return `<div class="onb-avs"><span style="background:#4b3fd6">A</span><span style="background:#1f8a8a">&#43;</span></div>`;
+}
+function showOnboarding(replay) {
+  let i = 0;
+  const ov = document.createElement("div");
+  ov.className = "onb-ov";
+  const render = () => {
+    const L = ONB_T[state.lang] || ONB_T.en;
+    const g = SCRIPT[state.lang] || "";
+    const s = L.slides[i];
+    const last = i === L.slides.length - 1;
+    ov.innerHTML = `<button class="onb-skip" id="onbSkip">${esc(L.skip)}</button>
+      <div class="onb-body">
+        <div class="onb-art art${i + 1}">${onbArt(i)}</div>
+        <h2 class="${g}">${esc(s.t)}</h2>
+        <p class="${g}">${esc(s.b)}</p>
+      </div>
+      <div class="onb-foot">
+        <div class="onb-dots">${L.slides.map((_, k) => `<span class="${k === i ? "on" : ""}"></span>`).join("")}</div>
+        <button class="onb-next" id="onbNext">${esc(last ? L.getStarted : L.next)}</button>
+      </div>`;
+    ov.querySelector("#onbSkip").onclick = () => finishOnboarding(ov);
+    ov.querySelector("#onbNext").onclick = () => {
+      if (last) { finishOnboarding(ov); if (!replay) openProfileSheet(); }
+      else { i++; render(); }
+    };
+  };
+  render();
+  document.body.appendChild(ov);
+}
+function finishOnboarding(ov) {
+  try { localStorage.setItem("op_onboarded", "1"); } catch (e) {}
+  if (ov && ov.parentNode) ov.remove();
+}
+
 async function init() {
   ensureProfiles(); loadProfileState();
   buildMenus(); applyTheme(); applyFontSize(); updateLangUI(); wireChrome(); updateAvatar();
@@ -1937,6 +1999,10 @@ async function init() {
   }
   renderHome();
   hideSplash();
+  // First launch only: show the intro once (device-level flag). Never auto-shown again.
+  let onboarded = true;
+  try { onboarded = localStorage.getItem("op_onboarded") === "1"; } catch (e) {}
+  if (!onboarded) setTimeout(() => showOnboarding(false), 1150);
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("service-worker.js").catch(() => {});
   }
