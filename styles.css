@@ -422,6 +422,11 @@ body{
   border:1px solid color-mix(in srgb,var(--indigo) 18%,var(--line))}
 .badge.mature{background:rgba(192,80,42,.92); color:#fff; font-weight:700}
 
+/* recommended card with no summary yet */
+.rec-soon{margin-top:16px; padding:15px 16px; border-radius:12px; font-size:14px; line-height:1.6;
+  color:var(--ink); background:color-mix(in srgb,var(--gold) 10%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line))}
+
 /* sub-section headers inside a shelf (Sales & Marketing A-D groups) */
 .subhead{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase;
   letter-spacing:.05em; margin:14px 2px 8px}

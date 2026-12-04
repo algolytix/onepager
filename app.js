@@ -13,7 +13,19 @@ const CAT_COLOR = {
   "The Science of Selling": "#4b3fd6",
   "Big Ideas in Philosophy": "#4b3fd6",
   "Mystics & Modern Teachers": "#4b3fd6",
+  // Recommended-shelf lanes (batch-2)
+  "Science": "#1f7a8c", "History & World": "#8a6d3b", "Biography": "#6a4c93",
+  "Eastern Wisdom": "#c0802a", "Thinking & Writing": "#2f6f6b", "Leadership": "#b4502a",
+  "Money": "#0f8e6c", "Startup & Business": "#1d6fa5",
 };
+// Recommended-shelf lane order (batch-2 curated reading order first, then batch-1 categories).
+const REC_LANES = [
+  "Science", "History & World", "Biography", "Eastern Wisdom",
+  "Thinking & Writing", "Leadership", "Money", "Startup & Business",
+  "Mindset & Psychology", "Thinking & Decision-Making", "Focus & Discipline",
+  "Habits & Productivity", "Money & Wealth", "Communication & Influence",
+  "Stoicism & Philosophy", "Spirituality, Health & Purpose",
+];
 
 const SCI_CAT = "The Science of Selling";
 const PHIL_CAT = "Big Ideas in Philosophy";
@@ -432,11 +444,15 @@ function renderRecs() {
   intro.className = "recs-intro";
   intro.innerHTML = `<div class="ri-spark">&#10022;</div>
     <h2>Recommended to read</h2>
-    <p>${recs.length} books hand-picked from what you already own. These aren't in your
-       library yet &mdash; browse the full one-pager, and tap <b>Add to Library</b> to keep any.</p>`;
+    <p>${recs.length} books worth reading next, hand-picked across ${REC_LANES.filter((c) => recs.some((b) => b.category === c)).length} shelves.
+       Tap <b>&#43; Add to Library</b> to keep any on your list.</p>`;
   frag.appendChild(intro);
 
-  for (const cat of d.categories) {
+  const laneCats = [...new Set(recs.map((b) => b.category))].sort((a, b) => {
+    const ia = REC_LANES.indexOf(a), ib = REC_LANES.indexOf(b);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+  });
+  for (const cat of laneCats) {
     const books = recs.filter((b) => b.category === cat);
     if (!books.length) continue;
     const sec = document.createElement("section");
@@ -654,7 +670,9 @@ function renderDetail() {
 
   let body;
   if (!c) {
-    body = `<div class="verify">This title is an obscure or self-published book I couldn't summarize
+    body = b.recommended
+      ? `<div class="rec-soon"><b>One-pager coming soon.</b> This is a hand-picked recommendation ${b.because ? `— ${esc(b.because)} ` : ""}&mdash; its full trilingual summary is still being written. Tap <b>&#43; Add to Library</b> to keep it on your reading list.</div>`
+      : `<div class="verify">This title is an obscure or self-published book I couldn't summarize
       from a reliable source. Rather than invent content, it's left for you to verify — check the exact
       title and author, then look it up directly.</div>`;
   } else {
