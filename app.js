@@ -11,18 +11,38 @@ const CAT_COLOR = {
   "Spirituality, Health & Purpose": "#7a3ea8",
   "Sales & Marketing": "#a83e63",
   "The Science of Selling": "#4b3fd6",
+  "Big Ideas in Philosophy": "#4b3fd6",
 };
 
-// "The Science of Selling" shelf: a research vs in-practice toggle shelf.
 const SCI_CAT = "The Science of Selling";
-const SCI_SUB = "the evidence behind the pitch";
-// In-Practice = method books that put the research to work (cross-linked, not duplicated).
-const SCI_PRACTICE = [
-  "spin-selling", "the-challenger-sale", "influence", "pre-suasion",
-  "never-split-the-difference", "gap-selling", "to-sell-is-human",
-  "made-to-stick", "how-to-win-friends-influence-people",
+const PHIL_CAT = "Big Ideas in Philosophy";
+
+// Reusable "distilled ideas" shelves: a 2-way toggle shelf (ideas | in-practice),
+// their cards sit in a category that is NOT in d.categories (reached via their own chip).
+const IDEA_SHELVES = [
+  {
+    cat: SCI_CAT, sub: "the evidence behind the pitch", icon: "&#128300;",
+    tab1: "The Research", tab2: "In Practice",
+    ideasIntro: (n) => `${n} research cards — each a real study or idea from the science of selling, distilled to one honest page.`,
+    practiceIntro: "The method-defining books that put the research to work — cross-linked to the one-pagers already in your library.",
+    practice: ["spin-selling", "the-challenger-sale", "influence", "pre-suasion",
+      "never-split-the-difference", "gap-selling", "to-sell-is-human",
+      "made-to-stick", "how-to-win-friends-influence-people"],
+    moreShelf: "Sales & Marketing",
+  },
+  {
+    cat: PHIL_CAT, sub: "the questions that won't go away", icon: "&#127963;",
+    tab1: "The Ideas", tab2: "In Practice",
+    ideasIntro: (n) => `${n} big ideas — each a thinker or problem distilled to one page. Open a card, then tap “Go deeper” for the full picture.`,
+    practiceIntro: "The accessible texts that let you actually read the ideas — cross-linked from your Stoicism & Philosophy shelf.",
+    practice: ["meditations", "the-daily-stoic", "the-obstacle-is-the-way-the-timeless-art-of-turning-trials-i",
+      "nausea", "all-men-are-mortal", "notes-from-underground",
+      "a-treatise-of-human-nature", "the-varieties-of-religious-experience-a-study-in-human-natur",
+      "the-courage-to-be-disliked", "chanakya-neeti", "the-denial-of-death"],
+    moreShelf: null,
+  },
 ];
-const SCI_COMING = [];  // all method books now live in the Sales & Marketing shelf
+function ideaShelf(cat) { return IDEA_SHELVES.find((s) => s.cat === cat); }
 
 const state = {
   data: null,
@@ -34,7 +54,8 @@ const state = {
   route: "home",
   query: "",
   catFilter: null,
-  sciTab: "research",
+  shelfCat: null,
+  shelfTab: {},   // per-shelf active tab: cat -> "ideas" | "practice"
 };
 
 const $ = (s) => document.querySelector(s);
@@ -252,9 +273,12 @@ function catStrip() {
       () => { state.catFilter = cat; setBack(false); openSearchBar(false); renderHome(); });
     strip.appendChild(b);
   }
-  if (scienceCards().length) {
-    strip.appendChild(chip(`&#128300; Science of Selling`, state.route === "science",
-      () => { setBack(false); openSearchBar(false); state.catFilter = null; renderScience(); }, "sci"));
+  for (const sh of IDEA_SHELVES) {
+    if (!ideaCards(sh.cat).length) continue;
+    const label = sh.cat.replace(/^(The|Big Ideas in) /, "");
+    strip.appendChild(chip(`${sh.icon} ${esc(label)}`,
+      state.route === "shelf" && state.shelfCat === sh.cat,
+      () => { setBack(false); openSearchBar(false); state.catFilter = null; renderIdeaShelf(sh.cat); }, "sci"));
   }
   if (recsList().length) {
     strip.appendChild(chip(`&#10022; Recommended`, state.route === "recs",
@@ -263,8 +287,10 @@ function catStrip() {
   return strip;
 }
 
-function scienceCards() {
-  return (state.data && state.data.books || []).filter((b) => b.category === SCI_CAT);
+function ideaCards(cat) {
+  return (state.data && state.data.books || [])
+    .filter((b) => b.category === cat)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
 // Render a shelf grouped by its books' A-D `section`, with a trailing
@@ -306,14 +332,16 @@ function renderHome() {
     frag.appendChild(hero);
     const ih = renderIdeaHero();
     if (ih) frag.appendChild(ih);
-    if (scienceCards().length) {
+    for (const sh of IDEA_SHELVES) {
+      const n = ideaCards(sh.cat).length;
+      if (!n) continue;
       const sb = document.createElement("div");
       sb.className = "sci-banner";
-      sb.innerHTML = `<div class="sb-emoji">&#128300;</div>
-        <div class="sb-c"><div class="sb-t">${esc(SCI_CAT)}</div>
-          <div class="sb-s">${esc(SCI_SUB)} &middot; ${scienceCards().length} research cards</div></div>
+      sb.innerHTML = `<div class="sb-emoji">${sh.icon}</div>
+        <div class="sb-c"><div class="sb-t">${esc(sh.cat)}</div>
+          <div class="sb-s">${esc(sh.sub)} &middot; ${n} cards</div></div>
         <div class="sb-go">&#8594;</div>`;
-      sb.onclick = () => { state.sciTab = "research"; setBack(false); openSearchBar(false); renderScience(); };
+      sb.onclick = () => { setBack(false); openSearchBar(false); state.catFilter = null; renderIdeaShelf(sh.cat); };
       frag.appendChild(sb);
     }
   }
@@ -400,63 +428,59 @@ function renderRecs() {
   window.scrollTo(0, 0);
 }
 
-function renderScience() {
-  state.route = "science";
+function renderIdeaShelf(cat) {
+  const sh = ideaShelf(cat);
+  if (!sh) return renderHome();
+  state.route = "shelf";
+  state.shelfCat = cat;
   setBack(false);
   clearReadBar();
-  const tab = state.sciTab === "practice" ? "practice" : "research";
+  const tab = state.shelfTab[cat] === "practice" ? "practice" : "ideas";
   const frag = document.createDocumentFragment();
   frag.appendChild(catStrip());
 
   const hero = document.createElement("div");
   hero.className = "sci-hero";
-  hero.innerHTML = `<div class="sci-emoji">&#128300;</div>
-    <h2>${esc(SCI_CAT)}</h2>
-    <p class="sci-sub">${esc(SCI_SUB)}</p>`;
+  hero.innerHTML = `<div class="sci-emoji">${sh.icon}</div>
+    <h2>${esc(sh.cat)}</h2>
+    <p class="sci-sub">${esc(sh.sub)}</p>`;
   frag.appendChild(hero);
 
   const seg = document.createElement("div");
   seg.className = "sci-seg";
-  seg.innerHTML = `<button class="ss-btn${tab === "research" ? " on" : ""}" data-t="research">The Research</button>
-    <button class="ss-btn${tab === "practice" ? " on" : ""}" data-t="practice">In Practice</button>`;
+  seg.innerHTML = `<button class="ss-btn${tab === "ideas" ? " on" : ""}" data-t="ideas">${esc(sh.tab1)}</button>
+    <button class="ss-btn${tab === "practice" ? " on" : ""}" data-t="practice">${esc(sh.tab2)}</button>`;
   seg.querySelectorAll(".ss-btn").forEach((b) => {
-    b.onclick = () => { state.sciTab = b.dataset.t; renderScience(); };
+    b.onclick = () => { state.shelfTab[cat] = b.dataset.t; renderIdeaShelf(cat); };
   });
   frag.appendChild(seg);
 
   const intro = document.createElement("p");
   intro.className = "sci-intro";
 
-  if (tab === "research") {
-    const cards = scienceCards();
-    intro.textContent = `${cards.length} research cards — each a real study or idea from the science of selling, distilled to one honest page.`;
+  if (tab === "ideas") {
+    const cards = ideaCards(cat);
+    intro.textContent = sh.ideasIntro(cards.length);
     frag.appendChild(intro);
     const grid = document.createElement("div");
     grid.className = "grid";
     cards.forEach((b) => grid.appendChild(card(b)));
     frag.appendChild(grid);
   } else {
-    intro.textContent = "The method-defining books that put the research to work — cross-linked to the one-pagers already in your library.";
+    intro.textContent = sh.practiceIntro;
     frag.appendChild(intro);
-    const books = SCI_PRACTICE.map((s) => findBook(s)).filter(Boolean);
+    const books = sh.practice.map((s) => findBook(s)).filter(Boolean);
     if (books.length) {
       const grid = document.createElement("div");
       grid.className = "grid";
       books.forEach((b) => grid.appendChild(card(b)));
       frag.appendChild(grid);
     }
-    if (SCI_COMING.length) {
-      const coming = document.createElement("div");
-      coming.className = "sci-coming";
-      coming.innerHTML = `<div class="sc-h">More arriving with the Sales &amp; Marketing shelf</div>
-        <ul>${SCI_COMING.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
-      frag.appendChild(coming);
-    }
-    if (state.data.categories.includes("Sales & Marketing")) {
+    if (sh.moreShelf && state.data.categories.includes(sh.moreShelf)) {
       const more = document.createElement("button");
       more.className = "sci-more";
-      more.innerHTML = `Browse the full <b>Sales &amp; Marketing</b> shelf &#8594;`;
-      more.onclick = () => { state.catFilter = "Sales & Marketing"; setBack(false); renderHome(); };
+      more.innerHTML = `Browse the full <b>${esc(sh.moreShelf)}</b> shelf &#8594;`;
+      more.onclick = () => { state.catFilter = sh.moreShelf; setBack(false); renderHome(); };
       frag.appendChild(more);
     }
   }
@@ -554,11 +578,17 @@ function openDetail(slug) {
 
 const SCRIPT = { en: "", gu: " gu", hi: " hi" };
 const LABELS = {
-  en: { key: "Key ideas", impl: "What to implement", who: "Suggested for whom", big: "The one big thing", src: "Source" },
-  gu: { key: "મુખ્ય વિચારો", impl: "અમલમાં મૂકવા જેવું", who: "કોના માટે", big: "સૌથી મહત્ત્વની વાત", src: "સ્રોત" },
-  hi: { key: "मुख्य विचार", impl: "क्या अमल में लाएँ", who: "किसके लिए", big: "सबसे ज़रूरी बात", src: "स्रोत" },
+  en: { key: "Key ideas", impl: "What to implement", take: "Takeaways", who: "Suggested for whom", big: "The one big thing", src: "Source" },
+  gu: { key: "મુખ્ય વિચારો", impl: "અમલમાં મૂકવા જેવું", take: "મુખ્ય મુદ્દા", who: "કોના માટે", big: "સૌથી મહત્ત્વની વાત", src: "સ્રોત" },
+  hi: { key: "मुख्य विचार", impl: "क्या अमल में लाएँ", take: "मुख्य बातें", who: "किसके लिए", big: "सबसे ज़रूरी बात", src: "स्रोत" },
 };
 const CONTEXT = { en: "Context", gu: "સંદર્ભ", hi: "संदर्भ" };
+// "Go deeper" (Layer 2) section labels — UI chrome, not translated by the content pipeline.
+const DEEP = {
+  en: { go: "Go deeper", eg: "A worked example", words: "In their words", obj: "The objection", rep: "The reply", why: "Why it matters", q: "A question to sit with" },
+  gu: { go: "વધુ ઊંડાણમાં", eg: "એક ઉદાહરણ", words: "એમના શબ્દોમાં", obj: "સામેની દલીલ", rep: "જવાબ", why: "શા માટે મહત્ત્વનું", q: "વિચારવા જેવો પ્રશ્ન" },
+  hi: { go: "और गहराई में", eg: "एक उदाहरण", words: "उनके शब्दों में", obj: "आपत्ति", rep: "उत्तर", why: "यह क्यों मायने रखता है", q: "सोचने के लिए एक सवाल" },
+};
 const LANG_NOTE = {
   gu: "આ પુસ્તકનો ગુજરાતી સારાંશ હજી તૈયાર નથી — અત્યારે English માં બતાવ્યું છે.",
   hi: "इस पुस्तक का हिन्दी सारांश अभी तैयार नहीं है — फ़िलहाल English में दिखाया गया है।",
@@ -591,7 +621,7 @@ function renderDetail() {
       title and author, then look it up directly.</div>`;
   } else {
     const ideas = (c.key_ideas || []).map((k) =>
-      `<div class="idea"><h4 class="${gcls}">${esc(k.heading)}</h4><p class="${gcls}">${esc(k.detail)}</p></div>`).join("");
+      `<div class="idea">${k.heading ? `<h4 class="${gcls}">${esc(k.heading)}</h4>` : ""}<p class="${gcls}">${esc(k.detail)}</p></div>`).join("");
     const fw = (c.frameworks || []).length
       ? `<div class="chips">${c.frameworks.map((x) => `<span class="chip${gcls}">${esc(x)}</span>`).join("")}</div>` : "";
     const impl = (c.takeaways || []).map((t) => `<li class="${gcls}">${esc(t)}</li>`).join("");
@@ -601,7 +631,7 @@ function renderDetail() {
       ${fw}
       <div class="sec-h">${esc(lab.key)}</div>
       ${ideas}
-      <div class="sec-h">${esc(lab.impl)}</div>
+      <div class="sec-h">${esc(ideaShelf(b.category) ? lab.take : lab.impl)}</div>
       <ul class="impl">${impl}</ul>
       <div class="aside">
         <div class="sec-h">${esc(lab.who)}</div>
@@ -613,6 +643,26 @@ function renderDetail() {
 
   const guNote = (state.lang !== "en" && !has[state.lang] && has.en)
     ? `<div class="notice${SCRIPT[state.lang] || ""}">${LANG_NOTE[state.lang] || ""}</div>` : "";
+
+  // Layer 2 — collapsible "Go deeper" (tiered idea cards)
+  const dp = c && c.deeper;
+  let deeperBlock = "";
+  if (dp) {
+    const dl = DEEP[lang] || DEEP.en;
+    const iw = dp.in_their_words || {};
+    const ob = dp.the_objection || {};
+    deeperBlock = `
+      <button class="deeper-btn" id="deeperBtn" aria-expanded="false"><span class="dp-caret">&#9656;</span> ${esc(dl.go)}</button>
+      <div class="deeper" id="deeperPanel" hidden>
+        ${dp.worked_example ? `<div class="sec-h">${esc(dl.eg)}</div><p class="${gcls}">${esc(dp.worked_example)}</p>` : ""}
+        ${iw.quote ? `<blockquote class="dp-quote${gcls}">${esc(iw.quote)}${iw.cite ? `<cite>${esc(iw.cite)}</cite>` : ""}</blockquote>` : ""}
+        ${(ob.claim || ob.reply) ? `<div class="dp-obj">
+          ${ob.claim ? `<div class="sec-h">${esc(dl.obj)}</div><p class="${gcls}">${esc(ob.claim)}</p>` : ""}
+          ${ob.reply ? `<div class="sec-h">${esc(dl.rep)}</div><p class="${gcls}">${esc(ob.reply)}</p>` : ""}</div>` : ""}
+        ${dp.why_it_matters ? `<div class="sec-h">${esc(dl.why)}</div><p class="${gcls}">${esc(dp.why_it_matters)}</p>` : ""}
+        ${dp.a_question_to_sit_with ? `<div class="dp-q${gcls}"><span class="dq-k">${esc(dl.q)}</span> ${esc(dp.a_question_to_sit_with)}</div>` : ""}
+      </div>`;
+  }
 
   const recBanner = isRec
     ? `<div class="rec-banner">
@@ -642,8 +692,19 @@ function renderDetail() {
     <div class="d-actions">${actions}</div>
     ${guNote}
     ${body}
-    ${srcBlock}`;
+    ${srcBlock}
+    ${deeperBlock}`;
   view.replaceChildren(wrap);
+
+  const dbtn = $("#deeperBtn");
+  if (dbtn) dbtn.onclick = () => {
+    const p = $("#deeperPanel");
+    const open = p.hidden;
+    p.hidden = !open;
+    dbtn.setAttribute("aria-expanded", String(open));
+    dbtn.classList.toggle("open", open);
+    if (open) p.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
 
   const sb = $("#saveBtn");
   sb.onclick = () => {
@@ -698,7 +759,7 @@ function goBack() {
   if (state.prevRoute === "search") { openSearchBar(true); renderSearch(); }
   else if (state.prevRoute === "bookmarks") renderBookmarks();
   else if (state.prevRoute === "recs") renderRecs();
-  else if (state.prevRoute === "science") renderScience();
+  else if (state.prevRoute === "shelf") renderIdeaShelf(state.shelfCat);
   else renderHome();
 }
 
@@ -716,7 +777,7 @@ function updateLangUI() {
   if (m) m.querySelectorAll(".op-row").forEach((r) => r.classList.toggle("on", r.dataset.l === state.lang));
 }
 function rerenderCurrent() {
-  ({ home: renderHome, recs: renderRecs, science: renderScience, search: renderSearch, bookmarks: renderBookmarks, about: renderAbout, detail: renderDetail }[state.route] || renderHome)();
+  ({ home: renderHome, recs: renderRecs, shelf: () => renderIdeaShelf(state.shelfCat), search: renderSearch, bookmarks: renderBookmarks, about: renderAbout, detail: renderDetail }[state.route] || renderHome)();
 }
 
 function applyTheme() {
