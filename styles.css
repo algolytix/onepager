@@ -721,3 +721,41 @@ body{
 .pf-langs button.on{background:var(--indigo); color:#fff; border-color:var(--indigo)}
 .sh-save{width:100%; margin-top:12px; padding:13px; border:0; border-radius:12px; background:var(--indigo);
   color:#fff; font-size:15px; font-weight:600; font-family:inherit; cursor:pointer}
+
+/* ===== Feature bundle B: serif reading view + share card ===== */
+/* Editorial serif body for English reading text (GU/HI keep their own script serif via .gu/.hi) */
+.detail .overview:not(.gu):not(.hi),
+.detail .idea p:not(.gu):not(.hi),
+.detail .idea h4:not(.gu):not(.hi),
+.detail .impl li:not(.gu):not(.hi),
+.detail .aside p:not(.gu):not(.hi){font-family:"Noto Serif",serif}
+.detail .overview{line-height:1.72}
+.detail .idea p{line-height:1.7}
+.detail .impl li{line-height:1.62}
+.detail .idea{margin:0 0 14px}
+
+/* one_big_thing as a pull-quote */
+.big-quote{margin:14px 0 20px; padding:6px 0 6px 20px; border-left:4px solid var(--indigo)}
+:root[data-theme="dark"] .big-quote{border-left-color:#b9b2ff}
+.big-quote .bq-kick{font-size:11px; text-transform:uppercase; letter-spacing:1.3px;
+  color:var(--indigo); font-weight:700; margin-bottom:7px}
+:root[data-theme="dark"] .big-quote .bq-kick{color:#b9b2ff}
+.big-quote .bq-text{margin:0; font-family:"Noto Serif",serif; font-size:calc(21px*var(--fs));
+  line-height:1.42; font-weight:600; color:var(--ink)}
+.big-quote .bq-text.gu{font-family:"Noto Serif Gujarati",serif}
+.big-quote .bq-text.hi{font-family:"Noto Serif Devanagari",serif}
+
+/* Share */
+.d-actions .share-btn{color:var(--indigo); font-weight:600}
+:root[data-theme="dark"] .d-actions .share-btn{color:#b9b2ff}
+.share-sheet{max-height:92vh; overflow-y:auto}
+.share-preview{margin:4px 0 12px; border-radius:12px; overflow:hidden; box-shadow:var(--shadow); background:var(--indigo)}
+.share-preview canvas{display:block; width:100%; height:auto}
+.share-langs{display:flex; gap:8px; justify-content:center; margin:0 0 12px}
+.share-langs button{width:58px; padding:9px 0; border:1px solid var(--line); border-radius:999px;
+  background:var(--bg); color:var(--ink); font-size:13px; font-weight:700; font-family:inherit; cursor:pointer}
+.share-langs button.on{background:var(--indigo); color:#fff; border-color:var(--indigo)}
+.share-name{display:flex; align-items:center; gap:9px; justify-content:center; font-size:13px;
+  color:var(--muted); margin:2px 0 6px; cursor:pointer}
+.share-name input{width:17px; height:17px}
+.you-row .yr-go{color:var(--muted); font-size:15px}

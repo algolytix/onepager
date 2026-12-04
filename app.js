@@ -1228,6 +1228,12 @@ function renderYou() {
   rem.onclick = () => openReminderSheet();
   frag.appendChild(rem);
 
+  const shr = document.createElement("button");
+  shr.className = "you-row";
+  shr.innerHTML = `<span class="yr-i">&#10148;</span><span class="yr-l ${g}">${esc(shareL("shareReading"))}</span><span class="yr-go">&#8594;</span>`;
+  shr.onclick = openShareReading;
+  frag.appendChild(shr);
+
   const dev = document.createElement("p");
   dev.className = "you-ondevice " + g;
   dev.innerHTML = `&#128274; ${esc(youL("onDevice"))}`;
@@ -1308,6 +1314,139 @@ function openEditProfile(id) {
   setTimeout(() => { const i = ov.querySelector("#pfName"); if (i) i.focus(); }, 30);
 }
 
+// ---- Shareable idea card (on-device canvas image; no third party) ----
+const SHARE_LANGS = { en: "EN", gu: "GJ", hi: "HI" };   // Latin labels, matching the globe toggle
+const SHARE_T = {
+  en: { share: "Share", shareIdea: "Share this idea", shareReading: "Share my reading",
+        includeName: "Include my name", cancel: "Cancel", saved: "Image saved",
+        readingLine: (nm, n) => `${nm} has explored ${n} ideas on OnePager`,
+        myReading: (n) => `I've explored ${n} ideas on OnePager` },
+  gu: { share: "શેર કરો", shareIdea: "આ વિચાર શેર કરો", shareReading: "મારું વાંચન શેર કરો",
+        includeName: "મારું નામ ઉમેરો", cancel: "રદ કરો", saved: "છબી સાચવી",
+        readingLine: (nm, n) => `${nm} એ OnePager પર ${n} વિચારો જોયા`,
+        myReading: (n) => `મેં OnePager પર ${n} વિચારો જોયા` },
+  hi: { share: "शेयर करें", shareIdea: "यह विचार शेयर करें", shareReading: "मेरा पठन शेयर करें",
+        includeName: "मेरा नाम शामिल करें", cancel: "रद्द करें", saved: "छवि सहेजी गई",
+        readingLine: (nm, n) => `${nm} ने OnePager पर ${n} विचार देखे`,
+        myReading: (n) => `मैंने OnePager पर ${n} विचार देखे` },
+};
+const shareL = (k) => (SHARE_T[state.lang] || SHARE_T.en)[k] || SHARE_T.en[k] || k;
+
+function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+function wrapLines(ctx, text, maxW) {
+  const words = String(text).split(/\s+/); const lines = []; let line = "";
+  for (const w of words) {
+    const t = line ? line + " " + w : w;
+    if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function serifFam(lang) { return lang === "gu" ? "'Noto Serif Gujarati'" : lang === "hi" ? "'Noto Serif Devanagari'" : "'Noto Serif'"; }
+
+async function buildShareCanvas(o) {
+  const W = 1080, H = 1350, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#5b4be3"); g.addColorStop(0.55, "#4b3fd6"); g.addColorStop(1, "#3f33bf");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const fam = serifFam(o.lang);
+  try { await Promise.all([document.fonts.load(`600 60px ${fam}`), document.fonts.load(`700 42px ${fam}`), document.fonts.load(`700 40px 'Noto Serif'`)]); } catch (e) {}
+  try { const f = await loadImg("icons/algolytix-falcon-white.svg"); ctx.globalAlpha = 0.07; ctx.drawImage(f, W / 2 - 360, H - 640, 720, 720); ctx.globalAlpha = 1; } catch (e) {}
+  ctx.textAlign = "left"; ctx.fillStyle = "rgba(255,255,255,.95)";
+  ctx.font = "700 40px 'Noto Serif'"; ctx.fillText("OnePager", 80, 112);
+  ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(80, 150); ctx.lineTo(W - 80, 150); ctx.stroke();
+
+  if (o.kind === "reading") {
+    ctx.textAlign = "center"; ctx.fillStyle = "#fff";
+    ctx.font = "700 320px 'Noto Serif'"; ctx.fillText(String(o.bigNum), W / 2, 580);
+    ctx.font = `600 50px ${fam}`;
+    wrapLines(ctx, o.subline, W - 200).slice(0, 4).forEach((ln, i) => ctx.fillText(ln, W / 2, 730 + i * 70));
+  } else {
+    ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.font = "700 200px 'Noto Serif'"; ctx.fillText("“", 68, 340);
+    ctx.fillStyle = "#fff"; ctx.font = `600 60px ${fam}`;
+    const lines = wrapLines(ctx, o.quote, W - 180).slice(0, 7);
+    let y = 440; lines.forEach((ln) => { ctx.fillText(ln, 90, y); y += 80; });
+    y += 40;
+    ctx.fillStyle = "rgba(255,255,255,.96)"; ctx.font = `700 44px ${fam}`;
+    wrapLines(ctx, o.title, W - 180).slice(0, 2).forEach((ln) => { ctx.fillText(ln, 90, y); y += 56; });
+    ctx.fillStyle = "rgba(255,255,255,.72)"; ctx.font = `400 34px ${fam}`; ctx.fillText(o.author || "", 90, y + 6);
+  }
+  if (o.name) { ctx.textAlign = "right"; ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.font = "italic 32px 'Noto Serif'"; ctx.fillText("— " + o.name, W - 80, H - 72); }
+  ctx.textAlign = "left"; ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.font = "400 28px 'Noto Serif'"; ctx.fillText("algolytix.us/onepager", 80, H - 72);
+  return cv;
+}
+
+async function shareOrDownload(cv, filename) {
+  const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
+  if (!blob) return;
+  const file = new File([blob], filename, { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "OnePager" }); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast(shareL("saved"));
+}
+
+// shared sheet for both a book idea and the reading summary
+function openShareSheet(opts) {
+  const ov = document.createElement("div");
+  ov.className = "sheet-ov";
+  const langSel = opts.kind === "book"
+    ? `<div class="share-langs">${["en", "gu", "hi"].map((l) => `<button data-l="${l}" class="${l === opts.lang ? "on" : ""}">${SHARE_LANGS[l]}</button>`).join("")}</div>`
+    : "";
+  ov.innerHTML = `<div class="sheet share-sheet">
+    <div class="sh-h">${esc(opts.kind === "book" ? shareL("shareIdea") : shareL("shareReading"))}</div>
+    <div class="share-preview"><canvas id="shareCanvas"></canvas></div>
+    ${langSel}
+    <label class="share-name"><input type="checkbox" id="shareName"${opts.withName ? " checked" : ""}> ${esc(shareL("includeName"))}</label>
+    <button class="sh-save" id="shareGo">&#10148; ${esc(shareL("share"))}</button>
+    <button class="sh-cancel" id="shareCancel">${esc(shareL("cancel"))}</button>
+  </div>`;
+  document.body.appendChild(ov);
+  const canvasEl = ov.querySelector("#shareCanvas");
+  const st = { lang: opts.lang, withName: !!opts.withName };
+  const draw = async () => {
+    const cv = await opts.make(st);
+    canvasEl.width = cv.width; canvasEl.height = cv.height;
+    canvasEl.getContext("2d").drawImage(cv, 0, 0);
+    ov._cv = cv;
+  };
+  draw();
+  const close = () => ov.remove();
+  ov.onclick = (e) => { if (e.target === ov) close(); };
+  ov.querySelectorAll(".share-langs button").forEach((btn) => btn.onclick = async () => {
+    st.lang = btn.dataset.l; ov.querySelectorAll(".share-langs button").forEach((x) => x.classList.toggle("on", x === btn)); await draw();
+  });
+  ov.querySelector("#shareName").onchange = async (e) => { st.withName = e.target.checked; await draw(); };
+  ov.querySelector("#shareGo").onclick = () => { if (ov._cv) shareOrDownload(ov._cv, opts.filename); };
+  ov.querySelector("#shareCancel").onclick = close;
+}
+
+function openShareCard(b) {
+  const defLang = b[state.lang] ? state.lang : (b.en ? "en" : (["gu", "hi"].find((l) => b[l]) || "en"));
+  openShareSheet({
+    kind: "book", lang: defLang, withName: false, filename: "onepager-" + b.slug + ".png",
+    make: (st) => { const c = b[st.lang] || b.en; const l = b[st.lang] ? st.lang : "en";
+      return buildShareCanvas({ kind: "book", lang: l, quote: c.one_big_thing, title: b.title, author: b.author, name: st.withName ? activeProfile().name : null }); },
+  });
+}
+function openShareReading() {
+  const p = activeProfile();
+  openShareSheet({
+    kind: "reading", lang: state.lang, withName: true, filename: "onepager-reading.png",
+    make: (st) => { const t = SHARE_T[state.lang] || SHARE_T.en;
+      const sub = st.withName ? t.readingLine(p.name, state.read.size) : t.myReading(state.read.size);
+      return buildShareCanvas({ kind: "reading", lang: state.lang, bigNum: state.read.size, subline: sub, name: st.withName ? p.name : null }); },
+  });
+}
+
 function openDetail(slug) {
   const b = findBook(slug);
   if (!b) return;
@@ -1378,6 +1517,10 @@ function renderDetail() {
     const impl = (c.takeaways || []).map((t) => `<li class="${gcls}">${esc(t)}</li>`).join("");
     body = `
       <p class="tagline${gcls}">${esc(c.tagline)}</p>
+      <figure class="big-quote">
+        <div class="bq-kick${gcls}">${esc(lab.big)}</div>
+        <blockquote class="bq-text${gcls}">${esc(c.one_big_thing)}</blockquote>
+      </figure>
       <p class="overview${gcls}">${esc(c.overview)}</p>
       ${fw}
       <div class="sec-h">${esc(lab.key)}</div>
@@ -1387,8 +1530,6 @@ function renderDetail() {
       <div class="aside">
         <div class="sec-h">${esc(lab.who)}</div>
         <p class="${gcls}">${esc(c.best_for)}</p>
-        <div class="sec-h">${esc(lab.big)}</div>
-        <p class="big ${gcls}">${esc(c.one_big_thing)}</p>
       </div>`;
   }
 
@@ -1432,10 +1573,11 @@ function renderDetail() {
        </div>`
     : "";
 
-  const actions = isRec
+  const shareBtn = c ? `<button class="share-btn" id="shareBtn">&#10148; ${esc(shareL("share"))}</button>` : "";
+  const actions = (isRec
     ? `<button class="addlib big ${inLib ? "in" : ""}" id="addBtn">${inLib ? "&#10003; In your library" : "&#43; Add to Library"}</button>
        <button class="save ${saveOn ? "on" : ""}" id="saveBtn">${saveOn ? "&#9733; Saved" : "&#9734; Save"}</button>`
-    : `<button class="save ${saveOn ? "on" : ""}" id="saveBtn">${saveOn ? "&#9733; Saved" : "&#9734; Save"}</button>`;
+    : `<button class="save ${saveOn ? "on" : ""}" id="saveBtn">${saveOn ? "&#9733; Saved" : "&#9734; Save"}</button>`) + shareBtn;
 
   const wrap = document.createElement("div");
   wrap.className = "detail";
@@ -1473,6 +1615,8 @@ function renderDetail() {
   };
   const ab = $("#addBtn");
   if (ab) ab.onclick = () => { toggleAdded(b.slug); renderDetail(); };
+  const shb = $("#shareBtn");
+  if (shb) shb.onclick = () => openShareCard(b);
   setupReadBar(b);
   window.scrollTo(0, 0);
 }
