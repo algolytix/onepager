@@ -838,3 +838,9 @@ body{
 .onb-next{width:100%; padding:15px; border:0; border-radius:14px; background:#fff; color:var(--indigo);
   font-size:16px; font-weight:700; font-family:inherit; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .onb-next:active{transform:scale(.98)}
+
+/* ===== Science of the Mind shelf: "Contested" honesty badge ===== */
+.badge.contested{background:rgba(200,137,27,.95); color:#2a1d00; font-weight:700}
+.d-tag.contested{background:color-mix(in srgb,var(--gold) 20%,var(--surface));
+  color:var(--gold-deep); border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line))}
+:root[data-theme="dark"] .d-tag.contested{color:var(--gold); background:color-mix(in srgb,var(--gold) 16%,var(--surface))}

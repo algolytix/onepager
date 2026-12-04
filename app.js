@@ -33,6 +33,7 @@ const REC_LANES = [
 const SCI_CAT = "The Science of Selling";
 const PHIL_CAT = "Big Ideas in Philosophy";
 const MYS_CAT = "Mystics & Modern Teachers";
+const SOM_CAT = "Science of the Mind";
 
 // Go-deeper (Layer 2) render schemas per shelf: ordered {key, type, lbl} where
 // type is "para" (heading+paragraph), "quote" (in_their_words), "cr" (claim/reply), "q" (highlighted prompt).
@@ -49,6 +50,14 @@ const DEEP_MYS = [
   { key: "the_critique", type: "cr", lbl: "crit" },
   { key: "why_it_resonates", type: "para", lbl: "resonate" },
   { key: "a_practice_to_try", type: "q", lbl: "trypractice" },
+];
+const DEEP_SOM = [
+  { key: "the_idea", type: "para", lbl: "idea" },
+  { key: "the_evidence", type: "para", lbl: "evidence" },
+  { key: "in_practice", type: "para", lbl: "inpractice" },
+  { key: "the_caveat", type: "para", lbl: "caveat" },
+  { key: "why_it_matters", type: "para", lbl: "why" },
+  { key: "a_question_to_sit_with", type: "q", lbl: "q" },
 ];
 
 // Reusable "distilled ideas" shelves: a 2-way toggle shelf (ideas | in-practice),
@@ -81,6 +90,27 @@ const IDEA_SHELVES = [
     ideasIntro: (n) => `${n} teachers and their core books. Open a card, then tap “Go deeper” for the practice, an honest critique, and a practice to try.`,
     banner: "Living teachers and mystics — their ideas and practices, in their own words. This is spiritual teaching, not academic philosophy: take what speaks to you, question the rest.",
   },
+  {
+    cat: SOM_CAT, sub: "how your mind actually works", icon: "&#129504;",
+    tab1: "The Ideas", tab2: "In Practice",
+    ideasIntro: (n) => `${n} ideas about how the mind really works — each distilled to one honest page. Open a card, then tap “Go deeper” for the evidence, the caveat, and a question to sit with.`,
+    practiceIntro: "The books behind the science — cross-linked from across your library.",
+    practice: ["thinking-fast-and-slow", "rec-the-invisible-gorilla", "rec-you-are-not-so-smart",
+      "rec-the-man-who-mistook-his-wife-for-a-hat", "rec-incognito-the-secret-lives-of-the-brain",
+      "rec-make-it-stick", "rec-a-mind-for-numbers", "rec-moonwalking-with-einstein", "rec-the-talent-code",
+      "rec-how-emotions-are-made", "rec-emotions-revealed", "rec-permission-to-feel",
+      "mindset-changing-the-way-you-think-to-fulfil-your-potential", "rec-how-children-succeed", "flow",
+      "rec-attached", "rec-the-whole-brain-child", "rec-the-lucifer-effect", "rec-mistakes-were-made-but-not-by-me",
+      "rec-the-social-animal", "rec-the-resilience-factor", "the-power-of-habit", "rec-subliminal",
+      "rec-flourish", "rec-the-how-of-happiness", "rec-hardwiring-happiness", "rec-why-zebras-don-t-get-ulcers",
+      "rec-the-upside-of-stress"],
+    moreShelf: null, deepSchema: DEEP_SOM,
+    banner: {
+      en: "The science of the mind — honestly, including where findings are debated or didn't replicate. Take the ideas, keep the caveats.",
+      gu: "મનનું વિજ્ઞાન — પ્રામાણિકપણે, જ્યાં તારણો વિવાદિત છે કે ફરી સાબિત ન થયાં ત્યાં પણ. વિચારો લો, સાવચેતી રાખો.",
+      hi: "मन का विज्ञान — ईमानदारी से, वहाँ भी जहाँ निष्कर्ष विवादित हैं या दोबारा सिद्ध नहीं हुए. विचार लें, चेतावनियाँ याद रखें।",
+    },
+  },
 ];
 function ideaShelf(cat) { return IDEA_SHELVES.find((s) => s.cat === cat); }
 
@@ -91,6 +121,7 @@ const SHELF_SPINES = [
   { cat: SCI_CAT,  label: "Science of Selling",        icon: "&#128300;", color: "#1f8a8a", kind: "idea" },
   { cat: PHIL_CAT, label: "Big Ideas in Philosophy",   icon: "&#127963;", color: "#4b3fd6", kind: "idea" },
   { cat: MYS_CAT,  label: "Mystics & Modern Teachers", icon: "&#128330;", color: "#3a2a6b", kind: "idea" },
+  { cat: SOM_CAT,  label: "Science of the Mind",       icon: "&#129504;", color: "#2b74c9", kind: "idea" },
 ];
 function spineAvail(s) {
   return s.kind === "idea"
@@ -467,8 +498,9 @@ function coverInner(b) {
   const stub = (!b.en && !b.recommended) ? (b.cover ? '<div class="badge">verify</div>' : '<div class="badge badge-low">verify</div>') : "";
   const ctx = b.tag === "context" ? '<div class="badge ctx">context</div>' : "";
   const mat = b.mature ? '<div class="badge mature">18+</div>' : "";
+  const con = b.badge === "Contested" ? `<div class="badge contested">${esc(CONTESTED[state.lang] || CONTESTED.en)}</div>` : "";
   const img = b.cover ? `<img loading="lazy" src="${esc(b.cover)}" alt="">` : tile(b);
-  return img + saved + stub + ctx + mat;
+  return img + saved + stub + ctx + mat + con;
 }
 
 function card(b) {
@@ -908,8 +940,8 @@ function renderIdeaShelf(cat) {
 
   if (sh.banner) {
     const ban = document.createElement("div");
-    ban.className = "shelf-banner";
-    ban.textContent = sh.banner;
+    ban.className = "shelf-banner " + (SCRIPT[state.lang] || "").trim();
+    ban.textContent = typeof sh.banner === "string" ? sh.banner : (sh.banner[state.lang] || sh.banner.en);
     frag.appendChild(ban);
   }
 
@@ -1620,14 +1652,18 @@ const LABELS = {
   hi: { key: "मुख्य विचार", impl: "क्या अमल में लाएँ", take: "मुख्य बातें", who: "किसके लिए", big: "सबसे ज़रूरी बात", src: "स्रोत" },
 };
 const CONTEXT = { en: "Context", gu: "સંદર્ભ", hi: "संदर्भ" };
+const CONTESTED = { en: "Contested", gu: "વિવાદિત", hi: "विवादित" };
 // "Go deeper" (Layer 2) section labels — UI chrome, not translated by the content pipeline.
 const DEEP = {
   en: { go: "Go deeper", eg: "A worked example", words: "In their words", obj: "The objection", rep: "The reply", why: "Why it matters", q: "A question to sit with",
-        practice: "The practice", bookarg: "The book's argument", crit: "The critique", resonate: "Why it resonates", trypractice: "A practice to try" },
+        practice: "The practice", bookarg: "The book's argument", crit: "The critique", resonate: "Why it resonates", trypractice: "A practice to try",
+        idea: "The core idea", evidence: "The evidence", inpractice: "In practice", caveat: "The honest caveat" },
   gu: { go: "વધુ ઊંડાણમાં", eg: "એક ઉદાહરણ", words: "એમના શબ્દોમાં", obj: "સામેની દલીલ", rep: "જવાબ", why: "શા માટે મહત્ત્વનું", q: "વિચારવા જેવો પ્રશ્ન",
-        practice: "અભ્યાસ", bookarg: "પુસ્તકની દલીલ", crit: "ટીકા", resonate: "શા માટે દિલને સ્પર્શે છે", trypractice: "અજમાવવા જેવો અભ્યાસ" },
+        practice: "અભ્યાસ", bookarg: "પુસ્તકની દલીલ", crit: "ટીકા", resonate: "શા માટે દિલને સ્પર્શે છે", trypractice: "અજમાવવા જેવો અભ્યાસ",
+        idea: "મૂળ વિચાર", evidence: "પુરાવા", inpractice: "વ્યવહારમાં", caveat: "પ્રામાણિક સાવચેતી" },
   hi: { go: "और गहराई में", eg: "एक उदाहरण", words: "उनके शब्दों में", obj: "आपत्ति", rep: "उत्तर", why: "यह क्यों मायने रखता है", q: "सोचने के लिए एक सवाल",
-        practice: "अभ्यास", bookarg: "पुस्तक का तर्क", crit: "आलोचना", resonate: "यह क्यों दिल को छूता है", trypractice: "आज़माने के लिए एक अभ्यास" },
+        practice: "अभ्यास", bookarg: "पुस्तक का तर्क", crit: "आलोचना", resonate: "यह क्यों दिल को छूता है", trypractice: "आज़माने के लिए एक अभ्यास",
+        idea: "मूल विचार", evidence: "प्रमाण", inpractice: "व्यवहार में", caveat: "ईमानदार चेतावनी" },
 };
 const LANG_NOTE = {
   gu: "આ પુસ્તકનો ગુજરાતી સારાંશ હજી તૈયાર નથી — અત્યારે English માં બતાવ્યું છે.",
@@ -1651,7 +1687,8 @@ function renderDetail() {
   const saveOn = state.saved.has(b.slug);
   const isRec = !!b.recommended;
   const inLib = state.added.has(b.slug);
-  const ctxTag = b.tag === "context" ? `<span class="d-tag">${esc(CONTEXT[lang] || CONTEXT.en)}</span>` : "";
+  const ctxTag = (b.tag === "context" ? `<span class="d-tag">${esc(CONTEXT[lang] || CONTEXT.en)}</span>` : "")
+    + (b.badge === "Contested" ? `<span class="d-tag contested">${esc(CONTESTED[lang] || CONTESTED.en)}</span>` : "");
   const srcBlock = b.source ? `<div class="d-source"><span class="ds-k">${esc(lab.src)}</span> ${esc(b.source)}</div>` : "";
 
   let body;
