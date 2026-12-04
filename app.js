@@ -364,10 +364,15 @@ function renderHome() {
   const cats = state.catFilter ? [state.catFilter] : d.categories;
 
   if (!state.catFilter) {
+    const recN = recsList().length;
+    const total = d.count + recN;
     const hero = document.createElement("div");
     hero.className = "count-hero";
-    hero.innerHTML = `<div class="big-n">${d.count}</div><p>books · ${d.full_en} full summaries · tap any cover</p>`;
+    hero.innerHTML = `<div class="big-n">${total}</div>
+      <p>books &middot; ${d.count} in your library + ${recN} recommended to read</p>`;
     frag.appendChild(hero);
+    const ht = document.getElementById("heroTag");
+    if (ht) ht.textContent = (total >= 500 ? "500+" : "400+") + " books";
     const ih = renderIdeaHero();
     if (ih) frag.appendChild(ih);
     for (const sh of IDEA_SHELVES) {
@@ -596,11 +601,11 @@ function renderAbout() {
       <div class="ah-by">by Algolytix</div>
     </div>
     <div class="about-body">
-      <p>400+ books, one page each. A personal reading digest — each book distilled to a single page,
+      <p>500+ books, one page each. A personal reading digest — each book distilled to a single page,
          in English, ગુજરાતી and हिन्दी, written in our own words.</p>
       <div class="stats">
-        <div class="stat"><b>${d.count}</b><span>books</span></div>
-        <div class="stat"><b>${d.full_en}</b><span>summaries</span></div>
+        <div class="stat"><b>${d.count}</b><span>in library</span></div>
+        <div class="stat"><b>${recsList().length}</b><span>recommended</span></div>
         <div class="stat"><b>3</b><span>languages</span></div>
       </div>
       <a class="creator" href="${mail}">
