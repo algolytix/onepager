@@ -678,12 +678,12 @@ function renderBookmarks() {
   renderGrid(books, "No saved books yet. Tap the star on a book to save it.");
 }
 
-const FEEDBACK_EMAIL = "dharmesh.rathod.pmp@gmail.com";
 const FEEDBACK_NAME = "Dharmesh Rathod";
 function feedbackHref() {
-  const subj = encodeURIComponent("OnePager feedback");
+  // Uses the public domain contact (not the personal address); keeps "OnePager" in the subject.
+  const subj = encodeURIComponent("OnePager — Feedback");
   const body = encodeURIComponent("Hi " + FEEDBACK_NAME.split(" ")[0] + ",\n\nHere's my feedback on OnePager:\n\n");
-  return `mailto:${FEEDBACK_EMAIL}?subject=${subj}&body=${body}`;
+  return `mailto:${PUBLIC_CONTACT}?subject=${subj}&body=${body}`;
 }
 function falconImg(cls) {
   return `<img class="falcon falcon-l${cls ? " " + cls : ""}" src="icons/algolytix-falcon.svg" alt="" aria-hidden="true">
@@ -694,8 +694,14 @@ function falconImg(cls) {
 // Creator name is a user-confirmed placeholder; the public privacy contact email is NOT the
 // personal feedback address (user to provide) — shown as a clearly-marked placeholder.
 const CREATOR_NAME = "Dharmesh Rathod";
-const PRIVACY_CONTACT = "";   // set to the public Play contact email once the user confirms it
+// Public contact address on the user's own domain (chosen for public use; NOT the personal gmail).
+// Every in-app email link keeps "OnePager" in the subject so one inbox filter catches them all.
+const PUBLIC_CONTACT = "dharmesh.rathod@algolytix.us";
+const PRIVACY_CONTACT = PUBLIC_CONTACT;
 const PRIVACY_UPDATED = "4 December 2026";
+function contactHref(tag) {
+  return `mailto:${PUBLIC_CONTACT}?subject=${encodeURIComponent("OnePager — " + tag)}`;
+}
 
 const ABOUT_T = {
   en: {
@@ -855,12 +861,15 @@ function renderPrivacy() {
   const rt = document.getElementById("rbTitle"); if (rt) rt.textContent = t.title;
   const secs = t.secs.map((s) =>
     `<div class="pp-sec"><h3 class="${g}">${esc(s[0])}</h3><p class="${g}">${esc(s[1])}</p></div>`).join("");
+  const contactLine = PRIVACY_CONTACT
+    ? `<a href="${contactHref("Privacy")}">${esc(PRIVACY_CONTACT)}</a>`
+    : `<span class="${g}">${esc(t.contact)}</span>`;
   view.innerHTML = `<div class="privacy">
     <h2 class="${g}">OnePager — ${esc(t.title)}</h2>
     <p class="pp-upd">${esc(t.updated)}</p>
     <p class="pp-intro ${g}">${esc(t.intro)}</p>
     ${secs}
-    <div class="pp-sec"><h3 class="${g}">${esc(t.contactH)}</h3><p class="${g}">${esc(t.contact)}</p></div>
+    <div class="pp-sec"><h3 class="${g}">${esc(t.contactH)}</h3><p>${contactLine}</p></div>
   </div>`;
   window.scrollTo(0, 0);
 }
