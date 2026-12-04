@@ -631,3 +631,93 @@ body{
   border:1px solid color-mix(in srgb,#a83e63 40%,var(--line)); border-radius:12px;
   background:color-mix(in srgb,#a83e63 10%,var(--surface)); color:var(--ink);
   font-size:13.5px; font-weight:600; font-family:inherit; text-align:center}
+
+/* ===== Feature bundle A: profiles, You screen, jump-back, surprise, dice ===== */
+.avatar-btn{width:30px; height:30px; border-radius:50%; border:0; color:#fff; font-size:13px; font-weight:700;
+  cursor:pointer; display:flex; align-items:center; justify-content:center; flex:none;
+  box-shadow:0 1px 3px rgba(0,0,0,.28)}
+.avatar-btn:active{transform:scale(.93)}
+.appbar.reading #youBtn{display:none}
+
+.home-top{display:flex; align-items:stretch; gap:8px; margin:2px 0 10px}
+.home-top .idea-strip{flex:1; min-width:0; margin:0}
+.dice-btn{flex:none; width:46px; border:1px solid var(--line); border-radius:12px; background:var(--surface);
+  font-size:20px; cursor:pointer; box-shadow:var(--shadow); line-height:1}
+.dice-btn:active{transform:scale(.94) rotate(-12deg)}
+
+.jb-rail{display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; padding:2px 0 8px}
+.jb-rail::-webkit-scrollbar{display:none}
+.jb-item{flex:none; width:64px; border:0; background:none; padding:0; cursor:pointer}
+.jb-item .cover{width:64px}
+.jb-item:active{transform:scale(.96)}
+
+/* You screen */
+.you-hero{display:flex; align-items:center; gap:12px; margin:4px 2px 18px}
+.you-av{width:52px; height:52px; border-radius:50%; border:0; color:#fff; font-size:22px; font-weight:700;
+  cursor:pointer; flex:none; box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.you-who{display:flex; flex-direction:column; gap:2px}
+.you-who b{font-size:18px}
+.you-switch{align-self:flex-start; border:0; background:none; padding:0; color:var(--indigo);
+  font-size:12.5px; font-weight:600; cursor:pointer}
+:root[data-theme="dark"] .you-switch{color:#b9b2ff}
+
+.you-big{text-align:center; padding:8px 0 4px}
+.you-big .yb-n{font-family:"Noto Serif",serif; font-size:46px; font-weight:600; color:var(--indigo); line-height:1}
+.you-big .yb-n span{font-size:22px; color:var(--muted)}
+:root[data-theme="dark"] .you-big .yb-n{color:#b9b2ff}
+.you-big .yb-l{color:var(--muted); font-size:13px; margin-top:4px}
+
+.you-stats{display:flex; gap:10px; margin:14px 0 6px}
+.you-stats .ys{flex:1; background:var(--surface); border:1px solid var(--line); border-radius:12px;
+  padding:12px 6px; text-align:center; box-shadow:var(--shadow)}
+.you-stats .ys b{display:block; font-size:20px; font-family:"Noto Serif",serif}
+.you-stats .ys span{font-size:11px; color:var(--muted)}
+
+.you-sec{margin:20px 0 6px}
+.you-sec h3{font-size:13px; font-weight:700; margin:0 0 10px; letter-spacing:.3px}
+.badges{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.badge-chip{display:flex; flex-direction:column; align-items:center; gap:4px; padding:12px 6px;
+  border:1px solid var(--line); border-radius:12px; background:var(--surface); text-align:center; opacity:.55}
+.badge-chip.on{opacity:1; border-color:color-mix(in srgb,var(--gold) 60%,var(--line));
+  background:color-mix(in srgb,var(--gold) 12%,var(--surface))}
+.badge-chip .bc-i{font-size:20px; line-height:1}
+.badge-chip .bc-t{font-size:10.5px; font-weight:600; line-height:1.2}
+
+.meter{margin:0 0 12px}
+.meter .mt-top{display:flex; justify-content:space-between; gap:8px; margin-bottom:5px}
+.meter .mt-l{font-size:12.5px; font-weight:500}
+.meter .mt-n{font-size:12px; color:var(--muted); flex:none}
+.meter .mt-bar{height:7px; border-radius:4px; background:var(--line); overflow:hidden}
+.meter .mt-bar span{display:block; height:100%; border-radius:4px;
+  background:linear-gradient(90deg,#5b4be3,var(--indigo))}
+
+.you-row{display:flex; align-items:center; gap:10px; width:100%; margin:16px 0 6px; padding:13px 14px;
+  border:1px solid var(--line); border-radius:12px; background:var(--surface); cursor:pointer;
+  box-shadow:var(--shadow); font-family:inherit; color:var(--ink)}
+.you-row .yr-i{font-size:17px}
+.you-row .yr-l{flex:1; text-align:left; font-size:14px; font-weight:500}
+.you-row .yr-v{font-size:12px; color:var(--muted); font-weight:600}
+.you-row .yr-v.on{color:var(--indigo)}
+:root[data-theme="dark"] .you-row .yr-v.on{color:#b9b2ff}
+.you-ondevice{text-align:center; color:var(--muted); font-size:11.5px; margin:16px 0 0}
+
+/* Profile sheets */
+.pf-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:6px 0 12px}
+.pf-tile{display:flex; flex-direction:column; align-items:center; gap:7px; border:0; background:none;
+  padding:6px 2px; cursor:pointer; border-radius:12px}
+.pf-tile.on{background:color-mix(in srgb,var(--indigo) 10%,transparent)}
+.pf-av{width:52px; height:52px; border-radius:50%; color:#fff; font-size:22px; font-weight:700;
+  display:flex; align-items:center; justify-content:center}
+.pf-av.pf-plus{background:var(--line); color:var(--muted)}
+.pf-nm{font-size:12.5px; font-weight:600; max-width:70px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pf-input{width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:10px;
+  background:var(--bg); color:var(--ink); font-size:15px; font-family:inherit; margin:4px 0 12px}
+.pf-colors{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:0 0 14px}
+.pf-colors .cd{width:30px; height:30px; border-radius:50%; border:3px solid transparent; cursor:pointer}
+.pf-colors .cd.on{border-color:var(--ink)}
+.pf-langs{display:flex; gap:8px; margin:0 0 6px}
+.pf-langs button{flex:1; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--bg);
+  color:var(--ink); font-size:13px; font-family:inherit; cursor:pointer}
+.pf-langs button.on{background:var(--indigo); color:#fff; border-color:var(--indigo)}
+.sh-save{width:100%; margin-top:12px; padding:13px; border:0; border-radius:12px; background:var(--indigo);
+  color:#fff; font-size:15px; font-weight:600; font-family:inherit; cursor:pointer}

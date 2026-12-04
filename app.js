@@ -103,8 +103,14 @@ const state = {
   lang: localStorage.getItem("op_lang") || "en",
   theme: localStorage.getItem("op_theme") || "light",
   fontSize: localStorage.getItem("op_fs") || "m",
-  saved: new Set(JSON.parse(localStorage.getItem("op_saved") || "[]")),
-  added: new Set(JSON.parse(localStorage.getItem("op_added") || "[]")),
+  saved: new Set(),   // per-profile; populated by loadProfileState()
+  added: new Set(),   // per-profile
+  read: new Set(),    // distinct one-pagers opened (per profile)
+  recents: [],        // recently opened slugs, newest-first (per profile)
+  readLangs: new Set(),
+  streak: { last: null, count: 0, best: 0 },
+  badges: new Set(),
+  pid: null,
   route: "home",
   query: "",
   catFilter: null,
@@ -120,8 +126,122 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const darker = (hex) => `color-mix(in srgb, ${hex} 58%, #000)`;
 
-function saveSaved() { localStorage.setItem("op_saved", JSON.stringify([...state.saved])); }
-function saveAdded() { localStorage.setItem("op_added", JSON.stringify([...state.added])); }
+// ---- Local profiles + per-profile reading state (ALL on-device; nothing leaves the device) ----
+const AVATAR_COLORS = ["#4b3fd6", "#1f8a8a", "#b4502a", "#0f8e6c", "#a83e63", "#6a4c93", "#b4810f", "#1d6fa5"];
+function loadLS(k, def) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } }
+function saveLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+function getProfiles() { return loadLS("op_profiles", []); }
+function setProfiles(p) { saveLS("op_profiles", p); }
+function activeId() { return localStorage.getItem("op_active") || "default"; }
+function setActive(id) { localStorage.setItem("op_active", id); }
+function activeProfile() { const ps = getProfiles(); return ps.find((p) => p.id === activeId()) || ps[0]; }
+function pk(suffix) { return `op_p_${activeId()}_${suffix}`; }
+function profInitial(name) { return (name || "?").trim().charAt(0).toUpperCase() || "?"; }
+
+function ensureProfiles() {
+  let profs = getProfiles();
+  if (!profs.length) {
+    profs = [{ id: "default", name: "Reader", color: AVATAR_COLORS[0], langDefault: state.lang }];
+    setProfiles(profs); setActive("default");
+    // migrate legacy single-profile data so nothing is lost
+    const legA = loadLS("op_added", null), legS = loadLS("op_saved", null);
+    if (legA) saveLS("op_p_default_added", legA);
+    if (legS) saveLS("op_p_default_saved", legS);
+  }
+  return profs;
+}
+function loadProfileState() {
+  state.pid = activeId();
+  state.added = new Set(loadLS(pk("added"), []));
+  state.saved = new Set(loadLS(pk("saved"), []));
+  state.read = new Set(loadLS(pk("read"), []));
+  state.recents = loadLS(pk("recents"), []);
+  state.readLangs = new Set(loadLS(pk("langs"), []));
+  state.streak = loadLS(pk("streak"), { last: null, count: 0, best: 0 });
+  state.badges = new Set(loadLS(pk("badges"), []));
+}
+function switchProfile(id) {
+  setActive(id);
+  const p = activeProfile();
+  if (p && p.langDefault && p.langDefault !== state.lang) setLang(p.langDefault);
+  loadProfileState();
+}
+function addProfile(name, color, lang) {
+  const profs = getProfiles();
+  const id = "p" + Date.now().toString(36);
+  profs.push({ id, name: name || "Reader", color: color || AVATAR_COLORS[profs.length % AVATAR_COLORS.length], langDefault: lang || "en" });
+  setProfiles(profs); return id;
+}
+function updateProfile(id, patch) {
+  const profs = getProfiles().map((p) => p.id === id ? { ...p, ...patch } : p);
+  setProfiles(profs);
+}
+
+function saveSaved() { saveLS(pk("saved"), [...state.saved]); }
+function saveAdded() { saveLS(pk("added"), [...state.added]); }
+
+// ---- Tracking: opening a one-pager marks it explored (idempotent) → feeds all You-screen stats ----
+function todayStr() { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function daysBetween(a, b) {
+  const pa = a.split("-").map(Number), pb = b.split("-").map(Number);
+  return Math.round((new Date(pb[0], pb[1] - 1, pb[2]) - new Date(pa[0], pa[1] - 1, pa[2])) / 86400000);
+}
+function totalIdeas() { return (state.data ? state.data.books.length + recsList().length : 0); }
+
+function markExplored(slug, lang) {
+  if (!state.read.has(slug)) { state.read.add(slug); saveLS(pk("read"), [...state.read]); }
+  state.recents = [slug, ...state.recents.filter((s) => s !== slug)].slice(0, 20);
+  saveLS(pk("recents"), state.recents);
+  if (lang && !state.readLangs.has(lang)) { state.readLangs.add(lang); saveLS(pk("langs"), [...state.readLangs]); }
+  const t = todayStr(), st = state.streak;
+  if (st.last !== t) {
+    st.count = (st.last && daysBetween(st.last, t) === 1) ? (st.count || 0) + 1 : 1;
+    st.last = t; st.best = Math.max(st.best || 0, st.count);
+    saveLS(pk("streak"), st);
+  }
+  checkMilestones();
+}
+
+const MILESTONES = [
+  { id: "m10", type: "count", n: 10 }, { id: "m25", type: "count", n: 25 },
+  { id: "m50", type: "count", n: 50 }, { id: "m100", type: "count", n: 100 },
+  { id: "polyglot", type: "polyglot" }, { id: "shelf", type: "shelf" },
+];
+const MILESTONE_T = {
+  en: { m10: "First 10 ideas", m25: "25 ideas", m50: "50 ideas", m100: "100 ideas", polyglot: "Polyglot", shelf: "Shelf finisher",
+        unlocked: "Milestone unlocked" },
+  gu: { m10: "પહેલા 10 વિચારો", m25: "25 વિચારો", m50: "50 વિચારો", m100: "100 વિચારો", polyglot: "ત્રિભાષી", shelf: "શેલ્ફ પૂરી",
+        unlocked: "સિદ્ધિ મળી" },
+  hi: { m10: "पहले 10 विचार", m25: "25 विचार", m50: "50 विचार", m100: "100 विचार", polyglot: "त्रिभाषी", shelf: "शेल्फ़ पूरी",
+        unlocked: "उपलब्धि अनलॉक" },
+};
+function anyShelfComplete() {
+  for (const sh of IDEA_SHELVES) {
+    const cards = ideaCards(sh.cat);
+    if (cards.length && cards.every((b) => state.read.has(b.slug))) return true;
+  }
+  for (const cat of (state.data.categories || [])) {
+    const bs = state.data.books.filter((b) => b.category === cat || (b.shelves || []).includes(cat));
+    if (bs.length >= 3 && bs.every((b) => state.read.has(b.slug))) return true;
+  }
+  return false;
+}
+function milestoneHit(m) {
+  if (m.type === "count") return state.read.size >= m.n;
+  if (m.type === "polyglot") return state.readLangs.size >= 3;
+  if (m.type === "shelf") return anyShelfComplete();
+  return false;
+}
+function checkMilestones() {
+  for (const m of MILESTONES) {
+    if (milestoneHit(m) && !state.badges.has(m.id)) {
+      state.badges.add(m.id); saveLS(pk("badges"), [...state.badges]);
+      const mt = MILESTONE_T[state.lang] || MILESTONE_T.en;
+      toast("🏅 " + (mt.unlocked) + " — " + (mt[m.id] || m.id));
+    }
+  }
+}
 function recsList() { return state.data.recs || []; }
 function findBook(slug) {
   return state.data.books.find((x) => x.slug === slug) || recsList().find((x) => x.slug === slug);
@@ -508,8 +628,21 @@ function renderHome() {
   const cats = state.catFilter ? [state.catFilter] : d.categories;
 
   if (!state.catFilter) {
+    const topRow = document.createElement("div");
+    topRow.className = "home-top";
     const strip = ideaStrip();
-    if (strip) frag.appendChild(strip);
+    if (strip) topRow.appendChild(strip);
+    const dice = document.createElement("button");
+    dice.className = "dice-btn";
+    dice.innerHTML = "&#127922;";
+    dice.setAttribute("aria-label", youL("surprise"));
+    dice.onclick = surpriseMe;
+    topRow.appendChild(dice);
+    frag.appendChild(topRow);
+
+    const jb = jumpBackRail();
+    if (jb) frag.appendChild(jb);
+
     if (SHELF_SPINES.some(spineAvail)) {
       const rh = document.createElement("div");
       rh.className = "rail-head";
@@ -941,6 +1074,240 @@ function renderPrivacy() {
   window.scrollTo(0, 0);
 }
 
+// ---- You screen i18n ----
+const YOU_T = {
+  en: { you: "You", explored: "ideas explored", of: "of", streak: "day streak", saved: "saved",
+        languages: "languages", milestones: "Milestones", inProgress: "Shelves in progress",
+        reminder: "Daily idea reminder", remindOn: "On", remindOff: "Off",
+        who: "Who's reading?", onDevice: "Saved on this device only", add: "Add",
+        newProfile: "New profile", editProfile: "Edit profile", name: "Name", color: "Color",
+        readLang: "Default reading language", save: "Save", cancel: "Cancel", del: "Remove",
+        jumpBack: "Jump back in", surprise: "Surprise me", start: "Open a one-pager to begin." },
+  gu: { you: "તમે", explored: "વિચારો જોયા", of: "માંથી", streak: "દિવસની શૃંખલા", saved: "સાચવ્યા",
+        languages: "ભાષાઓ", milestones: "સિદ્ધિઓ", inProgress: "ચાલુ શેલ્ફ",
+        reminder: "રોજનું વિચાર રિમાઇન્ડર", remindOn: "ચાલુ", remindOff: "બંધ",
+        who: "કોણ વાંચે છે?", onDevice: "ફક્ત આ ઉપકરણ પર સાચવેલું", add: "ઉમેરો",
+        newProfile: "નવી પ્રોફાઇલ", editProfile: "પ્રોફાઇલ સંપાદિત કરો", name: "નામ", color: "રંગ",
+        readLang: "વાંચવાની મૂળ ભાષા", save: "સાચવો", cancel: "રદ કરો", del: "દૂર કરો",
+        jumpBack: "ફરી શરૂ કરો", surprise: "કંઈક નવું", start: "શરૂ કરવા એક વન-પેજર ખોલો." },
+  hi: { you: "आप", explored: "विचार देखे", of: "में से", streak: "दिन की श्रृंखला", saved: "सहेजे",
+        languages: "भाषाएँ", milestones: "उपलब्धियाँ", inProgress: "जारी शेल्फ़",
+        reminder: "रोज़ का विचार रिमाइंडर", remindOn: "चालू", remindOff: "बंद",
+        who: "कौन पढ़ रहा है?", onDevice: "केवल इसी डिवाइस पर सहेजा गया", add: "जोड़ें",
+        newProfile: "नई प्रोफ़ाइल", editProfile: "प्रोफ़ाइल संपादित करें", name: "नाम", color: "रंग",
+        readLang: "डिफ़ॉल्ट पढ़ने की भाषा", save: "सहेजें", cancel: "रद्द करें", del: "हटाएँ",
+        jumpBack: "फिर से शुरू करें", surprise: "कुछ नया", start: "शुरू करने के लिए एक वन-पेजर खोलें।" },
+};
+const youL = (k) => (YOU_T[state.lang] || YOU_T.en)[k] || YOU_T.en[k] || k;
+
+function updateAvatar() {
+  const p = activeProfile(); if (!p) return;
+  const btn = document.getElementById("youBtn"); if (!btn) return;
+  btn.style.background = p.color;
+  const ini = btn.querySelector(".av-ini"); if (ini) ini.textContent = profInitial(p.name);
+}
+
+function surpriseMe() {
+  const cur = state.current && state.current.slug;
+  const pool = [...state.data.books, ...recsList()].filter((b) => b.en && b.slug !== cur);
+  if (!pool.length) return;
+  const b = pool[Math.floor(Math.random() * pool.length)];
+  setBack(false); openSearchBar(false); openDetail(b.slug);
+}
+
+// "Jump back in" rail: the active profile's recently-opened one-pagers (hidden when empty).
+function jumpBackRail() {
+  const books = (state.recents || []).map((s) => findBook(s)).filter(Boolean).slice(0, 6);
+  if (!books.length) return null;
+  const wrap = document.createElement("div");
+  const head = document.createElement("div");
+  head.className = "rail-head";
+  head.textContent = youL("jumpBack");
+  wrap.appendChild(head);
+  const rail = document.createElement("div");
+  rail.className = "jb-rail";
+  books.forEach((b) => {
+    const el = document.createElement("button");
+    el.className = "jb-item";
+    el.innerHTML = `<div class="cover">${coverInner(b)}</div>`;
+    el.onclick = () => openDetail(b.slug);
+    rail.appendChild(el);
+  });
+  wrap.appendChild(rail);
+  return wrap;
+}
+
+function shelfMeters() {
+  const rows = [];
+  for (const sh of IDEA_SHELVES) {
+    const cards = ideaCards(sh.cat); if (!cards.length) continue;
+    rows.push({ label: sh.cat, done: cards.filter((b) => state.read.has(b.slug)).length, total: cards.length });
+  }
+  const add = (cat, bs) => {
+    const done = bs.filter((b) => state.read.has(b.slug)).length;
+    if (done > 0) rows.push({ label: cat, done, total: bs.length });
+  };
+  [...new Set(recsList().map((b) => b.category))].forEach((c) => add(c, recsList().filter((b) => b.category === c)));
+  (state.data.categories || []).forEach((c) => add(c, state.data.books.filter((b) => b.category === c || (b.shelves || []).includes(c))));
+  rows.sort((a, b) => {
+    const ap = a.done > 0 && a.done < a.total, bp = b.done > 0 && b.done < b.total;
+    return (bp ? 1 : 0) - (ap ? 1 : 0) || b.done - a.done;
+  });
+  return rows.slice(0, 7);
+}
+
+function renderYou() {
+  state.route = "you";
+  setBack(false); clearReadBar(); openSearchBar(false);
+  const p = activeProfile();
+  const g = SCRIPT[state.lang] || "";
+  const explored = state.read.size, total = totalIdeas();
+  const remindOn = localStorage.getItem("op_idea_notify") === "1";
+  const frag = document.createDocumentFragment();
+  frag.appendChild(tabBar("you"));
+
+  const hero = document.createElement("div");
+  hero.className = "you-hero";
+  hero.innerHTML = `<button class="you-av" style="background:${p.color}">${esc(profInitial(p.name))}</button>
+    <div class="you-who"><b>${esc(p.name)}</b><button class="you-switch" id="youSwitch">${esc(youL("who"))} &#8594;</button></div>`;
+  frag.appendChild(hero);
+
+  const big = document.createElement("div");
+  big.className = "you-big";
+  big.innerHTML = `<div class="yb-n">${explored}<span>/${total}</span></div>
+    <div class="yb-l ${g}">${esc(youL("explored"))}</div>`;
+  frag.appendChild(big);
+
+  const stats = document.createElement("div");
+  stats.className = "you-stats";
+  stats.innerHTML = `
+    <div class="ys"><b>${state.streak.count || 0}</b><span class="${g}">${esc(youL("streak"))}</span></div>
+    <div class="ys"><b>${state.saved.size}</b><span class="${g}">${esc(youL("saved"))}</span></div>
+    <div class="ys"><b>${state.readLangs.size}/3</b><span class="${g}">${esc(youL("languages"))}</span></div>`;
+  frag.appendChild(stats);
+
+  // Milestones
+  const mt = MILESTONE_T[state.lang] || MILESTONE_T.en;
+  const msec = document.createElement("div");
+  msec.className = "you-sec";
+  msec.innerHTML = `<h3 class="${g}">${esc(youL("milestones"))}</h3>`;
+  const mgrid = document.createElement("div");
+  mgrid.className = "badges";
+  for (const m of MILESTONES) {
+    const on = state.badges.has(m.id) || milestoneHit(m);
+    const el = document.createElement("div");
+    el.className = "badge-chip" + (on ? " on" : "");
+    el.innerHTML = `<span class="bc-i">${on ? "&#127941;" : "&#128274;"}</span><span class="bc-t ${g}">${esc(mt[m.id])}</span>`;
+    mgrid.appendChild(el);
+  }
+  msec.appendChild(mgrid);
+  frag.appendChild(msec);
+
+  // Shelves in progress
+  const meters = shelfMeters();
+  if (meters.length) {
+    const psec = document.createElement("div");
+    psec.className = "you-sec";
+    psec.innerHTML = `<h3 class="${g}">${esc(youL("inProgress"))}</h3>`;
+    meters.forEach((r) => {
+      const row = document.createElement("div");
+      row.className = "meter";
+      const pct = Math.round(r.done / r.total * 100);
+      row.innerHTML = `<div class="mt-top"><span class="mt-l ${g}">${esc(r.label)}</span><span class="mt-n">${r.done}/${r.total}</span></div>
+        <div class="mt-bar"><span style="width:${pct}%"></span></div>`;
+      psec.appendChild(row);
+    });
+    frag.appendChild(psec);
+  }
+
+  // Daily reminder row
+  const rem = document.createElement("button");
+  rem.className = "you-row";
+  rem.innerHTML = `<span class="yr-i">&#128276;</span><span class="yr-l ${g}">${esc(youL("reminder"))}</span>
+    <span class="yr-v ${remindOn ? "on" : ""}">${esc(remindOn ? youL("remindOn") : youL("remindOff"))}</span>`;
+  rem.onclick = () => openReminderSheet();
+  frag.appendChild(rem);
+
+  const dev = document.createElement("p");
+  dev.className = "you-ondevice " + g;
+  dev.innerHTML = `&#128274; ${esc(youL("onDevice"))}`;
+  frag.appendChild(dev);
+
+  view.replaceChildren(frag);
+  document.getElementById("youSwitch").onclick = openProfileSheet;
+  hero.querySelector(".you-av").onclick = () => openEditProfile(activeId());
+  window.scrollTo(0, 0);
+}
+
+// "Who's reading?" sheet — profile tiles + Add. All local.
+function openProfileSheet() {
+  const ov = document.createElement("div");
+  ov.className = "sheet-ov";
+  const tiles = getProfiles().map((p) =>
+    `<button class="pf-tile${p.id === activeId() ? " on" : ""}" data-id="${esc(p.id)}">
+       <span class="pf-av" style="background:${p.color}">${esc(profInitial(p.name))}</span>
+       <span class="pf-nm">${esc(p.name)}</span></button>`).join("");
+  ov.innerHTML = `<div class="sheet">
+    <div class="sh-h">${esc(youL("who"))}</div>
+    <div class="pf-grid">${tiles}
+      <button class="pf-tile pf-add" id="pfAdd"><span class="pf-av pf-plus">&#43;</span><span class="pf-nm">${esc(youL("add"))}</span></button>
+    </div>
+    <div class="sh-sub">&#128274; ${esc(youL("onDevice"))}</div>
+    <button class="sh-cancel" id="pfCancel">${esc(youL("cancel"))}</button>
+  </div>`;
+  const close = () => ov.remove();
+  ov.onclick = (e) => { if (e.target === ov) close(); };
+  ov.querySelectorAll(".pf-tile[data-id]").forEach((b) => {
+    b.onclick = () => { switchProfile(b.dataset.id); close(); updateAvatar(); renderYou(); toast(activeProfile().name); };
+  });
+  ov.querySelector("#pfAdd").onclick = () => { close(); openEditProfile(null); };
+  ov.querySelector("#pfCancel").onclick = close;
+  document.body.appendChild(ov);
+}
+
+function openEditProfile(id) {
+  const existing = id ? getProfiles().find((p) => p.id === id) : null;
+  const ov = document.createElement("div");
+  ov.className = "sheet-ov";
+  const colorDots = AVATAR_COLORS.map((c, i) =>
+    `<button class="cd${(existing ? existing.color : AVATAR_COLORS[0]) === c ? " on" : ""}" data-c="${c}" style="background:${c}"></button>`).join("");
+  ov.innerHTML = `<div class="sheet">
+    <div class="sh-h">${esc(existing ? youL("editProfile") : youL("newProfile"))}</div>
+    <input class="pf-input" id="pfName" placeholder="${esc(youL("name"))}" value="${existing ? esc(existing.name) : ""}" maxlength="24">
+    <div class="pf-colors">${colorDots}</div>
+    <div class="pf-langs">${["en", "gu", "hi"].map((l) =>
+      `<button data-l="${l}" class="${(existing ? existing.langDefault : state.lang) === l ? "on" : ""}">${esc(LANGNAME[l])}</button>`).join("")}</div>
+    <button class="sh-save" id="pfSave">${esc(youL("save"))}</button>
+    ${existing && existing.id !== "default" ? `<button class="sh-off" id="pfDel">${esc(youL("del"))}</button>` : ""}
+    <button class="sh-cancel" id="pfCancel2">${esc(youL("cancel"))}</button>
+  </div>`;
+  let color = existing ? existing.color : AVATAR_COLORS[0];
+  let lang = existing ? existing.langDefault : state.lang;
+  const close = () => ov.remove();
+  ov.onclick = (e) => { if (e.target === ov) close(); };
+  ov.querySelectorAll(".cd").forEach((b) => b.onclick = () => {
+    color = b.dataset.c; ov.querySelectorAll(".cd").forEach((x) => x.classList.toggle("on", x === b));
+  });
+  ov.querySelectorAll(".pf-langs button").forEach((b) => b.onclick = () => {
+    lang = b.dataset.l; ov.querySelectorAll(".pf-langs button").forEach((x) => x.classList.toggle("on", x === b));
+  });
+  ov.querySelector("#pfSave").onclick = () => {
+    const nm = (ov.querySelector("#pfName").value || "").trim() || "Reader";
+    if (existing) { updateProfile(existing.id, { name: nm, color, langDefault: lang }); }
+    else { const nid = addProfile(nm, color, lang); switchProfile(nid); }
+    close(); updateAvatar(); renderYou();
+  };
+  const del = ov.querySelector("#pfDel");
+  if (del) del.onclick = () => {
+    setProfiles(getProfiles().filter((p) => p.id !== existing.id));
+    if (activeId() === existing.id) switchProfile("default");
+    close(); updateAvatar(); renderYou();
+  };
+  ov.querySelector("#pfCancel2").onclick = close;
+  document.body.appendChild(ov);
+  setTimeout(() => { const i = ov.querySelector("#pfName"); if (i) i.focus(); }, 30);
+}
+
 function openDetail(slug) {
   const b = findBook(slug);
   if (!b) return;
@@ -948,6 +1315,9 @@ function openDetail(slug) {
   state.route = "detail";
   state.current = b;
   setBack(true);
+  // Tracking hook: opening the reading view marks this one-pager explored for the active profile.
+  const eff = b[state.lang] ? state.lang : (b.en ? "en" : (["gu", "hi"].find((l) => b[l]) || null));
+  markExplored(slug, eff);
   const rt = document.getElementById("rbTitle"); if (rt) rt.textContent = b.title;
   renderDetail();
 }
@@ -1169,7 +1539,7 @@ function updateLangUI() {
   if (m) m.querySelectorAll(".op-row").forEach((r) => r.classList.toggle("on", r.dataset.l === state.lang));
 }
 function rerenderCurrent() {
-  ({ home: renderHome, recs: renderRecs, ideas: renderIdeasTab, shelf: () => renderIdeaShelf(state.shelfCat), search: renderSearch, bookmarks: renderBookmarks, about: renderAbout, privacy: renderPrivacy, detail: renderDetail }[state.route] || renderHome)();
+  ({ home: renderHome, recs: renderRecs, ideas: renderIdeasTab, shelf: () => renderIdeaShelf(state.shelfCat), search: renderSearch, bookmarks: renderBookmarks, about: renderAbout, privacy: renderPrivacy, you: renderYou, detail: renderDetail }[state.route] || renderHome)();
 }
 
 function applyTheme() {
@@ -1249,6 +1619,7 @@ function wireChrome() {
   $("#fontBtn").onclick = (e) => { e.stopPropagation(); togglePop("font"); };
   $("#bookmarkBtn").onclick = () => { setBack(false); openSearchBar(false); state.catFilter = null; renderBookmarks(); };
   $("#aboutBtn").onclick = () => { setBack(false); openSearchBar(false); renderAbout(); };
+  $("#youBtn").onclick = () => { setBack(false); openSearchBar(false); renderYou(); };
   $("#searchBtn").onclick = () => {
     const open = $("#searchbar").hidden;
     openSearchBar(open);
@@ -1267,7 +1638,8 @@ function hideSplash() {
 }
 
 async function init() {
-  buildMenus(); applyTheme(); applyFontSize(); updateLangUI(); wireChrome();
+  ensureProfiles(); loadProfileState();
+  buildMenus(); applyTheme(); applyFontSize(); updateLangUI(); wireChrome(); updateAvatar();
   try {
     const res = await fetch("data/books.json");
     state.data = await res.json();
