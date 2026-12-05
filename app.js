@@ -1552,15 +1552,18 @@ const SHARE_T = {
   en: { share: "Share", shareIdea: "Share this idea", shareReading: "Share my reading",
         includeName: "Include my name", cancel: "Cancel", saved: "Image saved",
         readingLine: (nm, n) => `${nm} has explored ${n} ideas on OnePager`,
-        myReading: (n) => `I've explored ${n} ideas on OnePager` },
+        myReading: (n) => `I've explored ${n} ideas on OnePager`,
+        cap: (t) => `${t} — a one-page idea from OnePager` },
   gu: { share: "શેર કરો", shareIdea: "આ વિચાર શેર કરો", shareReading: "મારું વાંચન શેર કરો",
         includeName: "મારું નામ ઉમેરો", cancel: "રદ કરો", saved: "છબી સાચવી",
         readingLine: (nm, n) => `${nm} એ OnePager પર ${n} વિચારો જોયા`,
-        myReading: (n) => `મેં OnePager પર ${n} વિચારો જોયા` },
+        myReading: (n) => `મેં OnePager પર ${n} વિચારો જોયા`,
+        cap: (t) => `${t} — OnePager માંથી એક-પાનાનો વિચાર` },
   hi: { share: "शेयर करें", shareIdea: "यह विचार शेयर करें", shareReading: "मेरा पठन शेयर करें",
         includeName: "मेरा नाम शामिल करें", cancel: "रद्द करें", saved: "छवि सहेजी गई",
         readingLine: (nm, n) => `${nm} ने OnePager पर ${n} विचार देखे`,
-        myReading: (n) => `मैंने OnePager पर ${n} विचार देखे` },
+        myReading: (n) => `मैंने OnePager पर ${n} विचार देखे`,
+        cap: (t) => `${t} — OnePager से एक-पन्ने का विचार` },
 };
 const shareL = (k) => (SHARE_T[state.lang] || SHARE_T.en)[k] || SHARE_T.en[k] || k;
 
@@ -1611,13 +1614,19 @@ async function buildShareCanvas(o) {
   return cv;
 }
 
-async function shareOrDownload(cv, filename) {
+async function shareOrDownload(cv, filename, meta) {
   const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
   if (!blob) return;
   const file = new File([blob], filename, { type: "image/png" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: "OnePager" }); return; }
-    catch (e) { if (e && e.name === "AbortError") return; }
+    // Carry a shareable link + caption alongside the image where the platform supports it.
+    const payload = { files: [file], title: "OnePager" };
+    if (meta && meta.text) payload.text = meta.text;
+    if (meta && meta.url) payload.url = meta.url;
+    try {
+      if (!navigator.canShare(payload)) { delete payload.url; delete payload.text; }
+      await navigator.share(payload); return;
+    } catch (e) { if (e && e.name === "AbortError") return; }
   }
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a"); a.href = url; a.download = filename;
@@ -1657,7 +1666,7 @@ function openShareSheet(opts) {
     st.lang = btn.dataset.l; ov.querySelectorAll(".share-langs button").forEach((x) => x.classList.toggle("on", x === btn)); await draw();
   });
   ov.querySelector("#shareName").onchange = async (e) => { st.withName = e.target.checked; await draw(); };
-  ov.querySelector("#shareGo").onclick = () => { if (ov._cv) shareOrDownload(ov._cv, opts.filename); };
+  ov.querySelector("#shareGo").onclick = () => { if (ov._cv) shareOrDownload(ov._cv, opts.filename, opts.shareMeta ? opts.shareMeta(st) : null); };
   ov.querySelector("#shareCancel").onclick = close;
 }
 
@@ -1667,6 +1676,8 @@ function openShareCard(b) {
     kind: "book", lang: defLang, withName: false, filename: "onepager-" + b.slug + ".png",
     make: (st) => { const c = b[st.lang] || b.en; const l = b[st.lang] ? st.lang : "en";
       return buildShareCanvas({ kind: "book", lang: l, quote: c.one_big_thing, title: b.title, author: b.author, name: st.withName ? activeProfile().name : null }); },
+    // the shared image also carries a deep link to this book + a trilingual caption
+    shareMeta: (st) => ({ text: (SHARE_T[st.lang] || SHARE_T.en).cap(b.title), url: bookURL(b) }),
   });
 }
 function openShareReading() {
@@ -1676,7 +1687,57 @@ function openShareReading() {
     make: (st) => { const t = SHARE_T[state.lang] || SHARE_T.en;
       const sub = st.withName ? t.readingLine(p.name, state.read.size) : t.myReading(state.read.size);
       return buildShareCanvas({ kind: "reading", lang: state.lang, bigNum: state.read.size, subline: sub, name: st.withName ? p.name : null }); },
+    // the reading card links to the app root (not a single book)
+    shareMeta: (st) => { const t = SHARE_T[state.lang] || SHARE_T.en;
+      return { text: st.withName ? t.readingLine(p.name, state.read.size) : t.myReading(state.read.size), url: APP_ORIGIN }; },
   });
+}
+
+// ---- Shareable hash deep-links (#/<slug> and #/<slug>/deepdive) ----
+// Hash routing works on the static GitHub Pages host with no server config.
+const APP_ORIGIN = "https://algolytix.us/onepager/";
+// Prefer the short deep-dive slug (e.g. "atomic-habits") for the 40 flagships — prettier, shareable;
+// fall back to the canonical book slug for everything else.
+function bookSlugForUrl(b) { return (b && b.dd) ? b.dd : (b ? b.slug : ""); }
+function bookURL(b) { return APP_ORIGIN + "#/" + bookSlugForUrl(b); }
+function resolveHashSlug(s) {
+  s = decodeURIComponent(s);
+  let b = findBook(s);                                   // exact slug (owned, recs, idea-shelf cards)
+  if (b) return b;
+  const all = state.data.books.concat(recsList());
+  return all.find((x) => x.dd === s) || null;            // short deep-dive-slug alias
+}
+function parseHashTarget() {
+  const m = (location.hash || "").match(/^#\/([^/?#]+)(?:\/(deepdive))?\/?$/);
+  if (!m) return null;
+  const b = resolveHashSlug(m[1]);
+  if (!b) return null;
+  return { book: b, deep: m[2] === "deepdive" && !!b.dd };
+}
+// Reflect the current book in the URL bar (copyable/shareable) via replaceState — no history spam,
+// no hashchange loop. Cleared (empty hash) when not on a book.
+function syncHash() {
+  let want = "";
+  if (state.route === "detail" && state.current) want = "#/" + bookSlugForUrl(state.current);
+  else if (state.route === "deepdive" && state.current) want = "#/" + bookSlugForUrl(state.current) + "/deepdive";
+  const base = location.pathname + location.search;
+  if (base + (location.hash || "") === base + want) return;
+  try { history.replaceState(null, "", base + want); }
+  catch (e) { state._settingHash = true; try { location.hash = want; } catch (_) {} setTimeout(() => { state._settingHash = false; }, 0); }
+}
+// Open whatever the current hash points to. Robust: unknown/missing slug just leaves home.
+function routeFromHash(fromEvent) {
+  if (state._settingHash) return;
+  const t = parseHashTarget();
+  if (!t) {
+    if (fromEvent && (state.route === "detail" || state.route === "deepdive")) { clearDdSpy(); setBack(false); renderHome(); }
+    syncHash();   // on home → clears a junk/unknown hash from the URL bar
+    return;
+  }
+  if (state.route === "detail" && state.current && state.current.slug === t.book.slug && !t.deep) return;
+  if (state.route === "deepdive" && state.current && state.current.slug === t.book.slug && t.deep) return;
+  openDetail(t.book.slug);
+  if (t.deep) { const bb = findBook(t.book.slug); if (bb) openDeepDive(bb); }
 }
 
 function openDetail(slug) {
@@ -1691,6 +1752,7 @@ function openDetail(slug) {
   markExplored(slug, eff);
   const rt = document.getElementById("rbTitle"); if (rt) rt.textContent = b.title;
   renderDetail();
+  syncHash();
 }
 
 const SCRIPT = { en: "", gu: " gu", hi: " hi" };
@@ -1886,6 +1948,7 @@ async function openDeepDive(b) {
   state.current = b;          // unchanged — back returns to this book's one-pager
   state.ddKey = b.dd;
   setBack(true);
+  syncHash();
   const rt = document.getElementById("rbTitle"); if (rt) rt.textContent = b.title;
   const load = document.createElement("div");
   load.className = "dd-loading";
@@ -2077,6 +2140,7 @@ function goBack() {
     setBack(true);
     const rt = document.getElementById("rbTitle"); if (rt && state.current) rt.textContent = state.current.title;
     renderDetail();
+    syncHash();           // back to #/<slug> (still on this book)
     return;
   }
   clearDdSpy();
@@ -2089,6 +2153,7 @@ function goBack() {
   else if (state.prevRoute === "shelf") renderIdeaShelf(state.shelfCat);
   else if (state.prevRoute === "about") renderAbout();
   else renderHome();
+  syncHash();             // leaving the book → clear the hash
 }
 
 function openSearchBar(on) {
@@ -2267,11 +2332,15 @@ async function init() {
     return;
   }
   renderHome();
+  // Deep link on load: #/<slug> (optionally /deepdive) lands straight on that book.
+  window.addEventListener("hashchange", () => routeFromHash(true));
+  routeFromHash(false);
   hideSplash();
   // First launch only: show the intro once (device-level flag). Never auto-shown again.
+  // (Skip if we deep-linked straight to a book.)
   let onboarded = true;
   try { onboarded = localStorage.getItem("op_onboarded") === "1"; } catch (e) {}
-  if (!onboarded) setTimeout(() => showOnboarding(false), 1150);
+  if (!onboarded && state.route === "home") setTimeout(() => { if (state.route === "home") showOnboarding(false); }, 1150);
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("service-worker.js").catch(() => {});
   }
