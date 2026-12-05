@@ -1,4 +1,7 @@
-const CACHE = "onepager-v62";
+const CACHE = "onepager-v63";
+// Deep-dive bundle (3rd tier). Precached best-effort (not in the atomic CORE) so a slow/failed
+// fetch never breaks install; cache-first then serves it with no live network when a deep dive opens.
+const EXTRA = ["./data/deepdives.json"];
 const CORE = [
   "./", "./index.html", "./styles.css", "./app.js", "./cap-notify.js",
   "./manifest.webmanifest", "./data/books.json", "./icons/icon-512.jpg",
@@ -13,7 +16,11 @@ const CORE = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => c.addAll(CORE).then(() => { c.addAll(EXTRA).catch(() => {}); }))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", (e) => {

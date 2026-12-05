@@ -337,6 +337,14 @@ const UI = {
 const uiL = (k) => (UI[k] || {})[state.lang] || (UI[k] || {}).en || k;
 const BIG_LABEL = { en: "The one big thing", gu: "સૌથી મહત્ત્વની વાત", hi: "सबसे ज़रूरी बात" };
 const REMIND = { en: ["Remind me daily", "Reminder on"], gu: ["રોજ યાદ કરાવો", "રિમાઇન્ડર ચાલુ"], hi: ["रोज़ याद दिलाएँ", "रिमाइंडर चालू"] };
+// Deep Dive (3rd depth tier) chrome — body is already trilingual from the bundled files.
+const DD_UI = {
+  read:  { en: "Read the Deep Dive",          gu: "ડીપ ડાઇવ વાંચો",              hi: "डीप डाइव पढ़ें" },
+  sub:   { en: "The full breakdown · ~15 min", gu: "સંપૂર્ણ વિશ્લેષણ · ~15 મિનિટ", hi: "पूरा विश्लेषण · ~15 मिनट" },
+  badge: { en: "DEEP DIVE",                     gu: "ડીપ ડાઇવ",                    hi: "डीप डाइव" },
+};
+const ddL = (k) => (DD_UI[k] || {})[state.lang] || (DD_UI[k] || {}).en || k;
+const DD_LANG = { en: "EN", gu: "GJ", hi: "HI" }; // Latin labels on the deep-dive toggle (match the globe + share card)
 
 function ideaSlots() {
   if (state._slots) return state._slots;
@@ -499,8 +507,9 @@ function coverInner(b) {
   const ctx = b.tag === "context" ? '<div class="badge ctx">context</div>' : "";
   const mat = b.mature ? '<div class="badge mature">18+</div>' : "";
   const con = b.badge === "Contested" ? `<div class="badge contested">${esc(CONTESTED[state.lang] || CONTESTED.en)}</div>` : "";
+  const dd = b.dd ? `<div class="badge dd">${esc(ddL("badge"))}</div>` : "";
   const img = b.cover ? `<img loading="lazy" src="${esc(b.cover)}" alt="">` : tile(b);
-  return img + saved + stub + ctx + mat + con;
+  return img + saved + stub + ctx + mat + con + dd;
 }
 
 function card(b) {
@@ -1768,6 +1777,11 @@ function renderDetail() {
        <button class="save ${saveOn ? "on" : ""}" id="saveBtn">${saveOn ? "&#9733; Saved" : "&#9734; Save"}</button>`
     : `<button class="save ${saveOn ? "on" : ""}" id="saveBtn">${saveOn ? "&#9733; Saved" : "&#9734; Save"}</button>`) + shareBtn;
 
+  const ddCard = b.dd ? `<button class="dd-entry" id="ddEntry">
+      <svg class="dd-ei" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A1.5 1.5 0 0 1 5.5 18H20"/><path d="M8 7h8M8 10.5h6"/></svg>
+      <span class="dd-et"><b>${esc(ddL("read"))}</b><small>${esc(ddL("sub"))}</small></span>
+      <span class="dd-ec">&#8250;</span></button>` : "";
+
   const wrap = document.createElement("div");
   wrap.className = "detail";
   wrap.innerHTML = `
@@ -1781,6 +1795,7 @@ function renderDetail() {
     </div>
     ${recBanner}
     <div class="d-actions">${actions}</div>
+    ${ddCard}
     ${guNote}
     ${body}
     ${srcBlock}
@@ -1806,7 +1821,175 @@ function renderDetail() {
   if (ab) ab.onclick = () => { toggleAdded(b.slug); renderDetail(); };
   const shb = $("#shareBtn");
   if (shb) shb.onclick = () => openShareCard(b);
+  const dde = $("#ddEntry");
+  if (dde) dde.onclick = () => openDeepDive(b);
   setupReadBar(b);
+  window.scrollTo(0, 0);
+}
+
+// ---------- Deep Dive (3rd tier): bundled, trilingual long-form, fully offline ----------
+// The 40 flagship books carry b.dd = <slug>; content lives in the bundled data/deepdives.json.
+function loadDeepDives() {
+  if (state._dd) return Promise.resolve(state._dd);
+  if (state._ddP) return state._ddP;
+  state._ddP = fetch("data/deepdives.json")
+    .then((r) => r.json())
+    .then((j) => { state._dd = j; return j; })
+    .catch(() => { state._dd = {}; return state._dd; });
+  return state._ddP;
+}
+function ddEffLang(dd, pref) {
+  return dd[pref] ? pref : (dd.en ? "en" : (["gu", "hi"].find((l) => dd[l]) || "en"));
+}
+async function openDeepDive(b) {
+  if (!b || !b.dd) return;
+  state.route = "deepdive";
+  state.current = b;          // unchanged — back returns to this book's one-pager
+  state.ddKey = b.dd;
+  setBack(true);
+  const rt = document.getElementById("rbTitle"); if (rt) rt.textContent = b.title;
+  const load = document.createElement("div");
+  load.className = "dd-loading";
+  load.textContent = b.title;
+  view.replaceChildren(load);
+  window.scrollTo(0, 0);
+  const all = await loadDeepDives();
+  if (state.route !== "deepdive" || state.ddKey !== b.dd) return; // navigated away while loading
+  const dd = all[b.dd];
+  if (!dd) {
+    const e = document.createElement("div"); e.className = "empty"; e.textContent = "Deep dive unavailable.";
+    view.replaceChildren(e); return;
+  }
+  state.ddLang = ddEffLang(dd, state.lang);
+  renderDeepDive();
+}
+function ddInline(s) {
+  s = esc(s);
+  s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/\*([^*]+?)\*/g, "<em>$1</em>");
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  return s;
+}
+function ddSections(md) {
+  const out = []; let idx = 0;
+  md.replace(/\r\n/g, "\n").split("\n").forEach((ln) => {
+    const m = ln.match(/^(#{1,4})\s+(.*)$/);
+    if (m && m[1].length === 2) { out.push({ id: "dd-sec-" + idx, title: m[2].trim().replace(/^\d+\.\s*/, "") }); idx++; }
+  });
+  return out;
+}
+function md2html(md) {
+  const lines = md.replace(/\r\n/g, "\n").split("\n");
+  const out = []; let i = 0, secIdx = 0, seenH1 = false, para = [];
+  const flush = () => { if (para.length) { out.push("<p>" + ddInline(para.join(" ")) + "</p>"); para = []; } };
+  while (i < lines.length) {
+    const ln = lines[i];
+    // GitHub-style table: header row, a dashed separator, then body rows
+    if (/^\s*\|/.test(ln) && i + 1 < lines.length && /^\s*\|?[\s:|\-]+\|?\s*$/.test(lines[i + 1]) && lines[i + 1].includes("-")) {
+      flush();
+      const rows = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) { rows.push(lines[i]); i++; }
+      const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const head = cells(rows[0]);
+      let t = '<table><thead><tr>' + head.map((h) => "<th>" + ddInline(h) + "</th>").join("") + "</tr></thead><tbody>";
+      rows.slice(2).forEach((r) => { t += "<tr>" + cells(r).map((c) => "<td>" + ddInline(c) + "</td>").join("") + "</tr>"; });
+      out.push(t + "</tbody></table>"); continue;
+    }
+    const h = ln.match(/^(#{1,4})\s+(.*)$/);
+    if (h) {
+      flush();
+      const lvl = h[1].length; let txt = h[2].trim();
+      if (lvl === 1) { seenH1 = true; i++; continue; }  // drop the big "Deep Dive — Title" H1 (shown in the bar)
+      if (lvl === 2) { txt = txt.replace(/^\d+\.\s*/, ""); out.push('<h2 id="dd-sec-' + secIdx + '">' + ddInline(txt) + "</h2>"); secIdx++; i++; continue; }
+      out.push("<h" + lvl + ">" + ddInline(txt) + "</h" + lvl + ">"); i++; continue;
+    }
+    if (/^\s*(---|\*\*\*|___)\s*$/.test(ln)) { flush(); out.push("<hr>"); i++; continue; }
+    if (/^\s*[-*]\s+/.test(ln)) {
+      flush(); const items = [];
+      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) { items.push(lines[i].replace(/^\s*[-*]\s+/, "")); i++; }
+      out.push("<ul>" + items.map((x) => "<li>" + ddInline(x) + "</li>").join("") + "</ul>"); continue;
+    }
+    if (/^\s*\d+\.\s+/.test(ln)) {
+      flush(); const items = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) { items.push(lines[i].replace(/^\s*\d+\.\s+/, "")); i++; }
+      out.push("<ol>" + items.map((x) => "<li>" + ddInline(x) + "</li>").join("") + "</ol>"); continue;
+    }
+    if (/^>\s?/.test(ln)) { flush(); out.push("<blockquote>" + ddInline(ln.replace(/^>\s?/, "")) + "</blockquote>"); i++; continue; }
+    if (/^\s*$/.test(ln)) { flush(); i++; continue; }
+    para.push(ln.trim()); i++;
+  }
+  flush();
+  return out.join("\n");
+}
+function clearDdSpy() {
+  if (state._ddScroll) { window.removeEventListener("scroll", state._ddScroll); state._ddScroll = null; }
+}
+function renderDeepDive() {
+  const b = state.current;
+  const dd = (state._dd || {})[state.ddKey];
+  if (!dd) return;
+  let lang = state.ddLang; if (!dd[lang]) lang = ddEffLang(dd, lang);
+  state.ddLang = lang;
+  const md = dd[lang] || "";
+  const gcls = (SCRIPT[lang] || "").trim();
+  const secs = ddSections(md);
+  const chips = secs.map((s, i) => `<button class="dd-chip${i === 0 ? " on" : ""}" data-sec="${s.id}">${esc(s.title)}</button>`).join("");
+  const langs = ["en", "gu", "hi"].map((l) =>
+    dd[l] ? `<button class="dd-lang${l === lang ? " on" : ""}" data-l="${l}">${DD_LANG[l]}</button>` : "").join("");
+
+  const wrap = document.createElement("div");
+  wrap.className = "deepdive";
+  wrap.innerHTML = `
+    <div class="dd-bar">
+      <div class="dd-top">
+        <div class="dd-kick">${esc(b.title)}</div>
+        <div class="dd-langs">${langs}</div>
+      </div>
+      ${secs.length ? `<div class="dd-chips">${chips}</div>` : ""}
+    </div>
+    <article class="dd-body${gcls ? " " + gcls : ""}">${md2html(md)}</article>`;
+  view.replaceChildren(wrap);
+
+  wrap.querySelectorAll(".dd-lang").forEach((btn) => btn.onclick = () => {
+    if (btn.dataset.l === state.ddLang) return;
+    state.ddLang = btn.dataset.l; renderDeepDive(); window.scrollTo(0, 0);
+  });
+  const chipEls = Array.from(wrap.querySelectorAll(".dd-chip"));
+  const barH = () => {
+    const ap = document.querySelector(".appbar"); const bar = wrap.querySelector(".dd-bar");
+    return (ap ? ap.offsetHeight : 54) + (bar ? bar.offsetHeight : 0) + 8;
+  };
+  const sectionTops = () => secs.map((s) => { const t = document.getElementById(s.id); return t ? t.getBoundingClientRect().top + window.scrollY : 0; });
+  const chipStrip = wrap.querySelector(".dd-chips");
+  const setActive = (idx) => {
+    chipEls.forEach((c, i) => c.classList.toggle("on", i === idx));
+    const on = chipEls[idx];
+    // keep the active chip visible by scrolling the strip HORIZONTALLY only
+    // (scrollIntoView on a sticky-bar child yanks the whole page — avoid it)
+    if (chipStrip && on) chipStrip.scrollLeft = Math.max(0, on.offsetLeft - (chipStrip.clientWidth - on.offsetWidth) / 2);
+  };
+  chipEls.forEach((btn, i) => btn.onclick = () => {
+    const tops = sectionTops();            // manual instant jump — reliable both directions, offset by the sticky bar
+    window.scrollTo(0, Math.max(0, tops[i] - barH()));
+    setActive(i);
+  });
+  // scroll-spy: highlight the section nearest the top as the reader scrolls
+  clearDdSpy();
+  if (secs.length) {
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(() => {
+        const tops = sectionTops();
+        const pos = window.scrollY + barH() + 14; let active = 0;
+        for (let k = 0; k < tops.length; k++) { if (tops[k] <= pos) active = k; }
+        setActive(active);
+        ticking = false;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    state._ddScroll = onScroll;
+  }
   window.scrollTo(0, 0);
 }
 
@@ -1848,6 +2031,16 @@ function setBack(on) {
   if (bk) bk.hidden = !on;
 }
 function goBack() {
+  // Deep Dive is the 3rd tier: back returns to the book's one-pager, not the grid.
+  if (state.route === "deepdive") {
+    clearDdSpy();
+    state.route = "detail";
+    setBack(true);
+    const rt = document.getElementById("rbTitle"); if (rt && state.current) rt.textContent = state.current.title;
+    renderDetail();
+    return;
+  }
+  clearDdSpy();
   setBack(false);
   if (state.prevRoute === "search") { openSearchBar(true); renderSearch(); }
   else if (state.prevRoute === "bookmarks") renderBookmarks();
@@ -1874,7 +2067,7 @@ function updateLangUI() {
   if (m) m.querySelectorAll(".op-row").forEach((r) => r.classList.toggle("on", r.dataset.l === state.lang));
 }
 function rerenderCurrent() {
-  ({ home: renderHome, recs: renderRecs, ideas: renderIdeasTab, journey: () => renderJourney(state.journeyId), shelf: () => renderIdeaShelf(state.shelfCat), search: renderSearch, bookmarks: renderBookmarks, about: renderAbout, privacy: renderPrivacy, you: renderYou, detail: renderDetail }[state.route] || renderHome)();
+  ({ home: renderHome, recs: renderRecs, ideas: renderIdeasTab, journey: () => renderJourney(state.journeyId), shelf: () => renderIdeaShelf(state.shelfCat), search: renderSearch, bookmarks: renderBookmarks, about: renderAbout, privacy: renderPrivacy, you: renderYou, detail: renderDetail, deepdive: renderDeepDive }[state.route] || renderHome)();
 }
 
 function applyTheme() {
