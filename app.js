@@ -2200,19 +2200,19 @@ function hideSplash() {
 const ONB_T = {
   en: {
     slides: [
-      { t: "Welcome to OnePager", b: "A trilingual reading digest — 617 great books, each distilled to a single page you can finish in minutes." },
+      { t: "Welcome to OnePager", b: "A trilingual reading digest — 600+ great books, each distilled to a single page you can finish in minutes." },
       { t: "Three languages", b: "English · ગુજરાતી · हिन्दी. Read any book in any of them, and switch anytime with the globe." },
       { t: "Make it yours", b: "Create your profile — just a name and a colour. Your reading, streak and saved books stay on this device, private to you." },
     ], skip: "Skip", next: "Next", getStarted: "Get started", replay: "Replay intro" },
   gu: {
     slides: [
-      { t: "OnePager માં આપનું સ્વાગત છે", b: "એક ત્રિભાષી વાંચન-સાર — 617 ઉત્તમ પુસ્તકો, દરેક એક જ પાનામાં નિચોવેલું જે થોડી મિનિટોમાં પૂરું થાય." },
+      { t: "OnePager માં આપનું સ્વાગત છે", b: "એક ત્રિભાષી વાંચન-સાર — 600+ ઉત્તમ પુસ્તકો, દરેક એક જ પાનામાં નિચોવેલું જે થોડી મિનિટોમાં પૂરું થાય." },
       { t: "ત્રણ ભાષાઓ", b: "English · ગુજરાતી · हिन्दी. કોઈ પણ પુસ્તક કોઈ પણ ભાષામાં વાંચો, અને ગ્લોબથી ગમે ત્યારે બદલો." },
       { t: "એને તમારું બનાવો", b: "તમારી પ્રોફાઇલ બનાવો — ફક્ત એક નામ અને રંગ. તમારું વાંચન, શૃંખલા અને સાચવેલાં પુસ્તકો આ ઉપકરણ પર જ, ફક્ત તમારા માટે રહે છે." },
     ], skip: "છોડો", next: "આગળ", getStarted: "શરૂ કરો", replay: "ઇન્ટ્રો ફરી જુઓ" },
   hi: {
     slides: [
-      { t: "OnePager में आपका स्वागत है", b: "एक त्रिभाषी पठन-सार — 617 बेहतरीन पुस्तकें, हर एक एक ही पन्ने में समेटी गई जो कुछ मिनटों में पूरी हो." },
+      { t: "OnePager में आपका स्वागत है", b: "एक त्रिभाषी पठन-सार — 600+ बेहतरीन पुस्तकें, हर एक एक ही पन्ने में समेटी गई जो कुछ मिनटों में पूरी हो." },
       { t: "तीन भाषाएँ", b: "English · ગુજરાતી · हिन्दी. कोई भी पुस्तक किसी भी भाषा में पढ़ें, और ग्लोब से कभी भी बदलें." },
       { t: "इसे अपना बनाएँ", b: "अपनी प्रोफ़ाइल बनाएँ — बस एक नाम और एक रंग. आपका पठन, श्रृंखला और सहेजी पुस्तकें इसी डिवाइस पर, केवल आपके लिए रहती हैं." },
     ], skip: "छोड़ें", next: "आगे", getStarted: "शुरू करें", replay: "इंट्रो फिर देखें" },
