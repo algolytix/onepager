@@ -333,6 +333,10 @@ const UI = {
   seeAll:      { en: "See all",  gu: "બધા જુઓ",  hi: "सभी देखें" },
   more:        { en: "more",     gu: "વધુ",       hi: "और" },
   searchBooks: { en: "Search books", gu: "પુસ્તકો શોધો", hi: "पुस्तकें खोजें" },
+  myAddedReads:{ en: "My Added Reads", gu: "મેં ઉમેરેલાં પુસ્તકો", hi: "मेरी जोड़ी गई किताबें" },
+  recHint:     { en: "Tap any book to read it now · Add to save it",
+                 gu: "કોઈપણ પુસ્તક પર ટૅપ કરી અત્યારે જ વાંચો · સાચવવા માટે Add કરો",
+                 hi: "किसी भी किताब पर टैप करके अभी पढ़ें · सहेजने के लिए Add करें" },
 };
 const uiL = (k) => (UI[k] || {})[state.lang] || (UI[k] || {}).en || k;
 const BIG_LABEL = { en: "The one big thing", gu: "સૌથી મહત્ત્વની વાત", hi: "सबसे ज़रूरी बात" };
@@ -777,10 +781,12 @@ function renderHome() {
   frag.appendChild(searchCta);
   frag.appendChild(catChips());
 
-  const added = addedRecs();
   const cats = state.catFilter ? [state.catFilter] : d.categories;
 
   if (!state.catFilter) {
+    // "My Added Reads" sits at the very top of Library — the single home for every +Added book.
+    const ar = addedReadsShelf();
+    if (ar) frag.appendChild(ar);
     const topRow = document.createElement("div");
     topRow.className = "home-top";
     const strip = ideaStrip();
@@ -806,9 +812,9 @@ function renderHome() {
   }
 
   for (const cat of cats) {
-    const owned = d.books.filter((b) => b.category === cat || (b.shelves || []).includes(cat));
-    const mine = added.filter((b) => b.category === cat);
-    const books = owned.concat(mine);
+    // Owned books only. Added recs no longer scatter into category grids — they live once in
+    // "My Added Reads" at the top, so an added book shows in exactly one consistent place.
+    const books = d.books.filter((b) => b.category === cat || (b.shelves || []).includes(cat));
     if (!books.length) continue;
     const sec = document.createElement("section");
     sec.className = "cat";
@@ -870,6 +876,7 @@ function renderRecs() {
   const recs = recsList();
   const frag = document.createDocumentFragment();
   frag.appendChild(tabBar("recs"));
+  if (!state.recLane) frag.appendChild(tabHint("recHint")); // clarify: tapping reads now; Add only saves
 
   if (!state.recLane) {
     const intro = document.createElement("div");
@@ -1292,6 +1299,38 @@ function jumpBackRail() {
     const el = document.createElement("button");
     el.className = "jb-item";
     el.innerHTML = `<div class="cover">${coverInner(b)}</div>`;
+    el.onclick = () => openDetail(b.slug);
+    rail.appendChild(el);
+  });
+  wrap.appendChild(rail);
+  return wrap;
+}
+
+// One-line clarifying hint under the tab switcher (read-vs-save on Recommended).
+function tabHint(key) {
+  const el = document.createElement("div");
+  el.className = "tab-hint" + (SCRIPT[state.lang] || "");
+  el.textContent = uiL(key);
+  return el;
+}
+
+// "My Added Reads": every book the user has +Added, from ANY lane (owned-looking recs too).
+// The single, consistent home for added books; hidden when nothing is added.
+function addedReadsShelf() {
+  const books = addedRecs();
+  if (!books.length) return null;
+  const wrap = document.createElement("div");
+  wrap.className = "added-shelf";
+  const head = document.createElement("div");
+  head.className = "rail-head";
+  head.innerHTML = `${esc(uiL("myAddedReads"))} <span class="ar-n">${books.length}</span>`;
+  wrap.appendChild(head);
+  const rail = document.createElement("div");
+  rail.className = "added-rail";
+  books.forEach((b) => {
+    const el = document.createElement("button");
+    el.className = "added-item";
+    el.innerHTML = `<div class="cover">${coverInner(b)}</div><div class="ar-t">${esc(b.title)}</div>`;
     el.onclick = () => openDetail(b.slug);
     rail.appendChild(el);
   });
