@@ -1551,16 +1551,19 @@ const SHARE_LANGS = { en: "EN", gu: "GJ", hi: "HI" };   // Latin labels, matchin
 const SHARE_T = {
   en: { share: "Share", shareIdea: "Share this idea", shareReading: "Share my reading",
         includeName: "Include my name", cancel: "Cancel", saved: "Image saved",
+        copyLink: "Copy link", linkCopied: "Link copied", downloadImg: "Download image", close: "Close",
         readingLine: (nm, n) => `${nm} has explored ${n} ideas on OnePager`,
         myReading: (n) => `I've explored ${n} ideas on OnePager`,
         cap: (t) => `${t} — a one-page idea from OnePager` },
   gu: { share: "શેર કરો", shareIdea: "આ વિચાર શેર કરો", shareReading: "મારું વાંચન શેર કરો",
         includeName: "મારું નામ ઉમેરો", cancel: "રદ કરો", saved: "છબી સાચવી",
+        copyLink: "લિંક કૉપિ કરો", linkCopied: "લિંક કૉપિ થઈ", downloadImg: "છબી ડાઉનલોડ કરો", close: "બંધ કરો",
         readingLine: (nm, n) => `${nm} એ OnePager પર ${n} વિચારો જોયા`,
         myReading: (n) => `મેં OnePager પર ${n} વિચારો જોયા`,
         cap: (t) => `${t} — OnePager માંથી એક-પાનાનો વિચાર` },
   hi: { share: "शेयर करें", shareIdea: "यह विचार शेयर करें", shareReading: "मेरा पठन शेयर करें",
         includeName: "मेरा नाम शामिल करें", cancel: "रद्द करें", saved: "छवि सहेजी गई",
+        copyLink: "लिंक कॉपी करें", linkCopied: "लिंक कॉपी हुई", downloadImg: "छवि डाउनलोड करें", close: "बंद करें",
         readingLine: (nm, n) => `${nm} ने OnePager पर ${n} विचार देखे`,
         myReading: (n) => `मैंने OnePager पर ${n} विचार देखे`,
         cap: (t) => `${t} — OnePager से एक-पन्ने का विचार` },
@@ -1614,25 +1617,105 @@ async function buildShareCanvas(o) {
   return cv;
 }
 
+// True when running inside the Capacitor (Android APK) WebView.
+function isNativeCap() {
+  try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
+  catch (e) { return false; }
+}
+// Strip the "data:...;base64," prefix → raw base64 (what @capacitor/filesystem wants).
+function blobToBase64(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onloadend = () => res(String(r.result).split(",")[1] || "");
+    r.onerror = rej;
+    r.readAsDataURL(blob);
+  });
+}
+// Native Android share via @capacitor/share (+ @capacitor/filesystem for the image).
+// Plugins are registered on window.Capacitor.Plugins by `cap sync` — no import needed (app.js is plain).
+async function nativeShare(blob, filename, meta) {
+  const P = window.Capacitor && window.Capacitor.Plugins;
+  const Share = P && P.Share, FS = P && P.Filesystem;
+  if (!Share) throw new Error("no-share-plugin");
+  const base = { title: "OnePager", dialogTitle: "OnePager" };
+  if (meta && meta.text) base.text = meta.text;
+  if (meta && meta.url) base.url = meta.url;
+  // Best case: write the PNG to the cache dir and attach it to the share sheet.
+  if (FS && blob) {
+    try {
+      const b64 = await blobToBase64(blob);
+      await FS.writeFile({ path: filename, data: b64, directory: "CACHE" });
+      const { uri } = await FS.getUri({ path: filename, directory: "CACHE" });
+      await Share.share(Object.assign({}, base, { files: [uri] }));
+      return;
+    } catch (e) { /* image step failed → degrade to link + caption only */ }
+  }
+  await Share.share(base);   // link + trilingual caption, still a real share sheet
+}
+
 async function shareOrDownload(cv, filename, meta) {
   const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
   if (!blob) return;
+
+  // 1) NATIVE (Capacitor APK): the real fix — a guaranteed Android share sheet.
+  if (isNativeCap()) {
+    try { await nativeShare(blob, filename, meta); return; }
+    catch (e) { /* fall through to the web ladder / visible modal */ }
+  }
+
   const file = new File([blob], filename, { type: "image/png" });
+  // 2a) WEB — Web Share with the image file (+ link/caption where supported). Best web case.
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    // Carry a shareable link + caption alongside the image where the platform supports it.
     const payload = { files: [file], title: "OnePager" };
     if (meta && meta.text) payload.text = meta.text;
     if (meta && meta.url) payload.url = meta.url;
     try {
       if (!navigator.canShare(payload)) { delete payload.url; delete payload.text; }
       await navigator.share(payload); return;
-    } catch (e) { if (e && e.name === "AbortError") return; }
+    } catch (e) { if (e && e.name === "AbortError") return; /* else fall through */ }
   }
+  // 2b) WEB — Web Share with just link + caption. Opens the real OS sheet on nearly every phone/WebView.
+  if (navigator.share && meta && (meta.text || meta.url)) {
+    const p2 = { title: "OnePager" };
+    if (meta.text) p2.text = meta.text;
+    if (meta.url) p2.url = meta.url;
+    try { await navigator.share(p2); return; }
+    catch (e) { if (e && e.name === "AbortError") return; /* else fall through */ }
+  }
+  // 2c) DESKTOP / no Web Share — a VISIBLE result card (never a silent dead-end).
+  openShareResult(blob, filename, meta);
+}
+
+// Fallback modal: shows the image + Copy-link + Download-image. Always something happens.
+function openShareResult(blob, filename, meta) {
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a"); a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
-  toast(shareL("saved"));
+  const ov = document.createElement("div");
+  ov.className = "sheet-ov";
+  const link = meta && meta.url ? meta.url : "";
+  ov.innerHTML = `<div class="sheet share-result">
+    <div class="sh-h">${esc(shareL("share"))}</div>
+    <div class="share-result-img"><img src="${url}" alt=""></div>
+    ${link ? `<button class="sh-save" id="srCopy">${esc(shareL("copyLink"))}</button>` : ""}
+    <button class="sh-save sh-save-alt" id="srDl">${esc(shareL("downloadImg"))}</button>
+    <button class="sh-cancel" id="srClose">${esc(shareL("close"))}</button>
+  </div>`;
+  document.body.appendChild(ov);
+  const close = () => { ov.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500); };
+  ov.onclick = (e) => { if (e.target === ov) close(); };
+  const copyBtn = ov.querySelector("#srCopy");
+  if (copyBtn) copyBtn.onclick = async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(link); }
+      else { const ta = document.createElement("textarea"); ta.value = link; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+      toast(shareL("linkCopied"));
+    } catch (e) { toast(link); }
+  };
+  ov.querySelector("#srDl").onclick = () => {
+    const a = document.createElement("a"); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast(shareL("saved"));
+  };
+  ov.querySelector("#srClose").onclick = close;
 }
 
 // shared sheet for both a book idea and the reading summary

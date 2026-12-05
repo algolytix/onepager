@@ -751,6 +751,11 @@ body{
 .share-sheet{max-height:92vh; overflow-y:auto}
 .share-preview{margin:4px 0 12px; border-radius:12px; overflow:hidden; box-shadow:var(--shadow); background:var(--indigo)}
 .share-preview canvas{display:block; width:100%; height:auto}
+/* Visible fallback result card (desktop / no Web Share): image + copy-link + download */
+.share-result{max-height:92vh; overflow-y:auto}
+.share-result-img{margin:4px 0 12px; border-radius:12px; overflow:hidden; box-shadow:var(--shadow); background:var(--indigo)}
+.share-result-img img{display:block; width:100%; height:auto}
+.sh-save-alt{background:transparent; color:var(--indigo); box-shadow:inset 0 0 0 1.5px var(--indigo); margin-top:8px}
 .share-langs{display:flex; gap:8px; justify-content:center; margin:0 0 12px}
 .share-langs button{width:58px; padding:9px 0; border:1px solid var(--line); border-radius:999px;
   background:var(--bg); color:var(--ink); font-size:13px; font-weight:700; font-family:inherit; cursor:pointer}
