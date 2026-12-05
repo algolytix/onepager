@@ -1,4 +1,4 @@
-const CACHE = "onepager-v65";
+const CACHE = "onepager-v66";
 // Deep-dive bundle (3rd tier). Precached best-effort (not in the atomic CORE) so a slow/failed
 // fetch never breaks install; cache-first then serves it with no live network when a deep dive opens.
 const EXTRA = ["./data/deepdives.json"];
