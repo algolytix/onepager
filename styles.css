@@ -380,10 +380,12 @@ body{
 .rb-note{font-size:12px; color:var(--muted); margin:0}
 .addlib.big{width:auto; margin:0; padding:7px 14px; font-size:13px; border-radius:10px}
 
-/* reading-text scaling, driven by the control; only the one-pager body scales */
-:root{--fs:1}
-:root[data-fs="s"]{--fs:.9}
-:root[data-fs="l"]{--fs:1.22}
+/* reading-text scaling, driven by the S/M/L control in the reading views + the You tab.
+   Calibrated UP for elder readers: even "S" is bigger than the old base; M is the default. */
+:root{--fs:1.26}
+:root[data-fs="s"]{--fs:1.13}
+:root[data-fs="m"]{--fs:1.26}
+:root[data-fs="l"]{--fs:1.48}
 .detail .tagline{font-size:calc(17px*var(--fs))}
 .detail .overview{font-size:calc(15px*var(--fs))}
 .detail .idea h4{font-size:calc(15px*var(--fs))}
@@ -810,6 +812,24 @@ body{
 .fs-ctrl button{width:36px; height:30px; border:1px solid var(--line); border-radius:8px; background:var(--bg);
   color:var(--ink); font-size:12px; font-weight:700; font-family:inherit; cursor:pointer}
 .fs-ctrl button.on{background:var(--indigo); color:#fff; border-color:var(--indigo)}
+/* compact S/M/L control reused inside the reading views */
+.fs-mini{display:inline-flex; gap:3px; flex:none}
+.fs-mini button{min-width:27px; height:27px; padding:0 6px; border:1px solid var(--line); border-radius:8px;
+  background:var(--bg); color:var(--muted); font-size:11px; font-weight:700; font-family:inherit; cursor:pointer; line-height:1}
+.fs-mini button.on{background:var(--indigo); color:#fff; border-color:var(--indigo)}
+.dd-right{display:flex; align-items:center; gap:10px; flex:0 0 auto}
+/* one-pager in-view reading controls (per-book language toggle + size) */
+.read-ctrl{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  margin:14px 0 4px; padding:9px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
+.read-ctrl .rc-langs{display:flex; gap:3px}
+/* deep-dive header co-credit: relabeled author line + small muted credit */
+.dd-credit{margin:2px 0 20px}
+.dd-credit .dd-byline{font-size:calc(13px*var(--fs)); color:var(--muted); margin:0 0 6px}
+.dd-credit .dd-author{color:var(--ink); font-weight:600}
+.dd-credit .dd-note{margin:0; font-size:calc(11.5px*var(--fs)); line-height:1.6; color:var(--muted); opacity:.82; font-style:italic}
+/* content protection: no text selection / copy / long-press callout in the reading views
+   (native-first — screenshots blocked by FLAG_SECURE in the APK; buttons still work) */
+.dd-body, .detail{-webkit-user-select:none; -moz-user-select:none; user-select:none; -webkit-touch-callout:none}
 
 /* ===== Search affordance on the Library content (Option B follow-up) ===== */
 .search-cta{display:flex; align-items:center; gap:10px; width:100%; margin:0 0 12px; padding:12px 14px;

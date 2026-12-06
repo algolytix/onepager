@@ -174,6 +174,7 @@ const state = {
   lang: localStorage.getItem("op_lang") || "en",
   theme: localStorage.getItem("op_theme") || "light",
   fontSize: localStorage.getItem("op_fs") || "m",
+  detailLang: null,   // per-book one-pager language override; null = follow the global language
   saved: new Set(),   // per-profile; populated by loadProfileState()
   added: new Set(),   // per-profile
   read: new Set(),    // distinct one-pagers opened (per profile)
@@ -349,6 +350,41 @@ const DD_UI = {
 };
 const ddL = (k) => (DD_UI[k] || {})[state.lang] || (DD_UI[k] || {}).en || k;
 const DD_LANG = { en: "EN", gu: "GJ", hi: "HI" }; // Latin labels on the deep-dive toggle (match the globe + share card)
+// Deep-dive header co-credit: distinguishes the BOOK's author from the guide's makers.
+// "by" is a localized prefix; the author name itself stays Latin. "note" is the small muted credit line.
+const DD_CREDIT = {
+  by: { en: "Based on the book by", gu: "મૂળ પુસ્તકના લેખક:", hi: "मूल पुस्तक के लेखक:" },
+  note: {
+    en: "A OnePager Deep Dive by Dharmesh Rathod & a team of Claude AI agents — ideas retold in our own words, not a substitute for the book; where a detail is uncertain, we keep it general.",
+    gu: "એક OnePager Deep Dive — Dharmesh Rathod અને Claude AI એજન્ટોની ટીમ દ્વારા — વિચારો અમારા પોતાના શબ્દોમાં ફરી રજૂ કર્યા છે, પુસ્તકનો વિકલ્પ નથી; જ્યાં કોઈ વિગત અનિશ્ચિત હોય ત્યાં અમે તેને સામાન્ય રાખીએ છીએ.",
+    hi: "एक OnePager Deep Dive — Dharmesh Rathod और Claude AI एजेंट्स की टीम द्वारा — विचार हमारे अपने शब्दों में फिर से प्रस्तुत किए गए हैं, पुस्तक का विकल्प नहीं; जहाँ कोई विवरण अनिश्चित हो वहाँ हम उसे सामान्य रखते हैं.",
+  },
+};
+// Split a deep-dive markdown into {author, body}: drops the H1 title, the "### [Authors] · a OnePager
+// masterclass" byline, the intro-italic line and the leading "---" — everything up to & incl. the first rule.
+function ddSplit(md) {
+  const lines = (md || "").replace(/\r\n/g, "\n").split("\n");
+  let cut = lines.findIndex((l) => /^-{3,}\s*$/.test(l));
+  const headLines = cut >= 0 ? lines.slice(0, cut) : lines;
+  let author = "";
+  for (const l of headLines) {
+    const m = l.match(/^###\s+(.+?)\s*·\s*a OnePager masterclass\s*$/i);
+    if (m) { author = m[1].trim(); break; }
+  }
+  const body = cut >= 0 ? lines.slice(cut + 1).join("\n") : (md || "");
+  return { author, body };
+}
+// Compact S/M/L reading-size control reused inside both reading views (live via --fs, no re-render).
+function fsControlHTML() {
+  return `<span class="fs-mini">${["s", "m", "l"].map((v) =>
+    `<button type="button" data-fs="${v}" class="${state.fontSize === v ? "on" : ""}">${esc((YOU_T[state.lang] || YOU_T.en)["size" + v.toUpperCase()] || v.toUpperCase())}</button>`).join("")}</span>`;
+}
+function wireFsControl(root) {
+  root.querySelectorAll(".fs-mini button").forEach((b) => b.onclick = () => {
+    setFontSize(b.dataset.fs);
+    root.querySelectorAll(".fs-mini button").forEach((x) => x.classList.toggle("on", x === b));
+  });
+}
 
 function ideaSlots() {
   if (state._slots) return state._slots;
@@ -1867,7 +1903,8 @@ function renderDetail() {
   const b = state.current;
   const col = CAT_COLOR[b.category] || "#4b3fd6";
   const has = { en: !!b.en, gu: !!b.gu, hi: !!b.hi };
-  let lang = state.lang;
+  const want = state.detailLang || state.lang;   // per-book override, else the global language
+  let lang = want;
   if (!has[lang]) lang = has.en ? "en" : (["gu", "hi"].find((k) => has[k]) || "en");
   const c = b[lang] || b.en;
   const gcls = SCRIPT[lang] || "";
@@ -1915,8 +1952,15 @@ function renderDetail() {
       </div>`;
   }
 
-  const guNote = (state.lang !== "en" && !has[state.lang] && has.en)
-    ? `<div class="notice${SCRIPT[state.lang] || ""}">${LANG_NOTE[state.lang] || ""}</div>` : "";
+  const guNote = (want !== "en" && !has[want] && has.en)
+    ? `<div class="notice${SCRIPT[want] || ""}">${LANG_NOTE[want] || ""}</div>` : "";
+  // Per-book reading controls: EN/GJ/HI toggle (in place, independent of the globe) + S/M/L size.
+  const dlangs = ["en", "gu", "hi"].map((l) =>
+    has[l] ? `<button class="dd-lang${l === lang ? " on" : ""}" data-l="${l}">${DD_LANG[l]}</button>` : "").join("");
+  const readCtrl = c ? `<div class="read-ctrl">
+      <div class="rc-langs">${dlangs}</div>
+      ${fsControlHTML()}
+    </div>` : "";
 
   // Layer 2 — collapsible "Go deeper" (tiered idea cards), rendered from the shelf's schema
   const dp = c && c.deeper;
@@ -1980,6 +2024,7 @@ function renderDetail() {
     ${recBanner}
     <div class="d-actions">${actions}</div>
     ${ddCard}
+    ${readCtrl}
     ${guNote}
     ${body}
     ${srcBlock}
@@ -2007,6 +2052,11 @@ function renderDetail() {
   if (shb) shb.onclick = () => openShareCard(b);
   const dde = $("#ddEntry");
   if (dde) dde.onclick = () => openDeepDive(b);
+  wireFsControl(wrap);
+  wrap.querySelectorAll(".rc-langs .dd-lang").forEach((btn) => btn.onclick = () => {
+    if (btn.dataset.l === lang) return;
+    state.detailLang = btn.dataset.l; renderDetail();
+  });
   setupReadBar(b);
   window.scrollTo(0, 0);
 }
@@ -2115,12 +2165,18 @@ function renderDeepDive() {
   if (!dd) return;
   let lang = state.ddLang; if (!dd[lang]) lang = ddEffLang(dd, lang);
   state.ddLang = lang;
-  const md = dd[lang] || "";
+  const rawMd = dd[lang] || "";
+  const { author, body: md } = ddSplit(rawMd);
   const gcls = (SCRIPT[lang] || "").trim();
   const secs = ddSections(md);
   const chips = secs.map((s, i) => `<button class="dd-chip${i === 0 ? " on" : ""}" data-sec="${s.id}">${esc(s.title)}</button>`).join("");
   const langs = ["en", "gu", "hi"].map((l) =>
     dd[l] ? `<button class="dd-lang${l === lang ? " on" : ""}" data-l="${l}">${DD_LANG[l]}</button>` : "").join("");
+  // Co-credit header (re-localized on every toggle): relabeled author line + small muted credit.
+  const credit = `<div class="dd-credit ${gcls}">
+      ${author ? `<div class="dd-byline">${esc((DD_CREDIT.by[lang] || DD_CREDIT.by.en))} <span class="dd-author">${esc(author)}</span></div>` : ""}
+      <p class="dd-note">${esc(DD_CREDIT.note[lang] || DD_CREDIT.note.en)}</p>
+    </div>`;
 
   const wrap = document.createElement("div");
   wrap.className = "deepdive";
@@ -2128,13 +2184,14 @@ function renderDeepDive() {
     <div class="dd-bar">
       <div class="dd-top">
         <div class="dd-kick">${esc(b.title)}</div>
-        <div class="dd-langs">${langs}</div>
+        <div class="dd-right">${fsControlHTML()}<div class="dd-langs">${langs}</div></div>
       </div>
       ${secs.length ? `<div class="dd-chips">${chips}</div>` : ""}
     </div>
-    <article class="dd-body${gcls ? " " + gcls : ""}">${md2html(md)}</article>`;
+    <article class="dd-body${gcls ? " " + gcls : ""}">${credit}${md2html(md)}</article>`;
   view.replaceChildren(wrap);
 
+  wireFsControl(wrap);
   wrap.querySelectorAll(".dd-lang").forEach((btn) => btn.onclick = () => {
     if (btn.dataset.l === state.ddLang) return;
     state.ddLang = btn.dataset.l; renderDeepDive(); window.scrollTo(0, 0);
@@ -2246,7 +2303,7 @@ function openSearchBar(on) {
   if (on) setTimeout(() => $("#searchInput").focus(), 30);
 }
 
-function setLang(l) { state.lang = l; localStorage.setItem("op_lang", l); updateLangUI(); rerenderCurrent(); }
+function setLang(l) { state.lang = l; state.detailLang = null; localStorage.setItem("op_lang", l); updateLangUI(); rerenderCurrent(); }
 function updateLangUI() {
   const code = { en: "EN", gu: "GJ", hi: "HI" }[state.lang] || "EN";
   const bd = document.getElementById("langBadge"); if (bd) bd.textContent = code;
@@ -2265,6 +2322,13 @@ function applyTheme() {
   if (mt) mt.setAttribute("content", "#4b3fd6");
 }
 
+// Content protection (native-first): block copy / selection / context-menu inside the reading views.
+// Screenshots are blocked natively by FLAG_SECURE in MainActivity (APK only). Buttons/toggles unaffected.
+function protectReadingViews() {
+  const inReader = (t) => t && t.closest && t.closest(".dd-body, .detail");
+  ["copy", "cut", "contextmenu", "selectstart", "dragstart"].forEach((ev) =>
+    document.addEventListener(ev, (e) => { if (inReader(e.target)) e.preventDefault(); }, true));
+}
 function setFontSize(s) { state.fontSize = s; localStorage.setItem("op_fs", s); applyFontSize(); }
 function applyFontSize() {
   document.documentElement.setAttribute("data-fs", state.fontSize);
@@ -2405,7 +2469,7 @@ function finishOnboarding(ov) {
 
 async function init() {
   ensureProfiles(); loadProfileState();
-  buildMenus(); applyTheme(); applyFontSize(); updateLangUI(); wireChrome(); updateAvatar();
+  buildMenus(); applyTheme(); applyFontSize(); updateLangUI(); wireChrome(); updateAvatar(); protectReadingViews();
   try {
     const res = await fetch("data/books.json");
     state.data = await res.json();
