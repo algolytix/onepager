@@ -174,6 +174,7 @@ const state = {
   lang: localStorage.getItem("op_lang") || "en",
   theme: localStorage.getItem("op_theme") || "light",
   fontSize: localStorage.getItem("op_fs") || "m",
+  paper: localStorage.getItem("op_paper") || "day",   // reading-page skin: 'day' (cream) | 'night' (warm charcoal); independent of app theme
   detailLang: null,   // per-book one-pager language override; null = follow the global language
   saved: new Set(),   // per-profile; populated by loadProfileState()
   added: new Set(),   // per-profile
@@ -385,6 +386,17 @@ function wireFsControl(root) {
     root.querySelectorAll(".fs-mini button").forEach((x) => x.classList.toggle("on", x === b));
   });
 }
+// Reading-page day/night skin (independent of the app theme; applied live via data-paper on :root).
+function paperControlHTML() {
+  return `<button type="button" class="paper-toggle" aria-label="Day or night reading page" title="Day / Night">${state.paper === "night" ? "&#9728;" : "&#9790;"}</button>`;
+}
+function wirePaper(root) {
+  const btn = root.querySelector(".paper-toggle");
+  if (!btn) return;
+  btn.onclick = () => { setPaper(state.paper === "night" ? "day" : "night"); btn.innerHTML = state.paper === "night" ? "&#9728;" : "&#9790;"; };
+}
+function setPaper(p) { state.paper = p; try { localStorage.setItem("op_paper", p); } catch (e) {} applyPaper(); }
+function applyPaper() { document.documentElement.setAttribute("data-paper", state.paper); }
 
 function ideaSlots() {
   if (state._slots) return state._slots;
@@ -1959,7 +1971,7 @@ function renderDetail() {
     has[l] ? `<button class="dd-lang${l === lang ? " on" : ""}" data-l="${l}">${DD_LANG[l]}</button>` : "").join("");
   const readCtrl = c ? `<div class="read-ctrl">
       <div class="rc-langs">${dlangs}</div>
-      ${fsControlHTML()}
+      <div class="rc-right">${paperControlHTML()}${fsControlHTML()}</div>
     </div>` : "";
 
   // Layer 2 — collapsible "Go deeper" (tiered idea cards), rendered from the shelf's schema
@@ -2026,9 +2038,7 @@ function renderDetail() {
     ${ddCard}
     ${readCtrl}
     ${guNote}
-    ${body}
-    ${srcBlock}
-    ${deeperBlock}`;
+    ${c ? `<div class="d-read">${body}${srcBlock}${deeperBlock}</div>` : `${body}${srcBlock}`}`;
   view.replaceChildren(wrap);
 
   const dbtn = $("#deeperBtn");
@@ -2052,7 +2062,7 @@ function renderDetail() {
   if (shb) shb.onclick = () => openShareCard(b);
   const dde = $("#ddEntry");
   if (dde) dde.onclick = () => openDeepDive(b);
-  wireFsControl(wrap);
+  wireFsControl(wrap); wirePaper(wrap);
   wrap.querySelectorAll(".rc-langs .dd-lang").forEach((btn) => btn.onclick = () => {
     if (btn.dataset.l === lang) return;
     state.detailLang = btn.dataset.l; renderDetail();
@@ -2184,14 +2194,14 @@ function renderDeepDive() {
     <div class="dd-bar">
       <div class="dd-top">
         <div class="dd-kick">${esc(b.title)}</div>
-        <div class="dd-right">${fsControlHTML()}<div class="dd-langs">${langs}</div></div>
+        <div class="dd-right">${paperControlHTML()}${fsControlHTML()}<div class="dd-langs">${langs}</div></div>
       </div>
       ${secs.length ? `<div class="dd-chips">${chips}</div>` : ""}
     </div>
     <article class="dd-body${gcls ? " " + gcls : ""}">${credit}${md2html(md)}</article>`;
   view.replaceChildren(wrap);
 
-  wireFsControl(wrap);
+  wireFsControl(wrap); wirePaper(wrap);
   wrap.querySelectorAll(".dd-lang").forEach((btn) => btn.onclick = () => {
     if (btn.dataset.l === state.ddLang) return;
     state.ddLang = btn.dataset.l; renderDeepDive(); window.scrollTo(0, 0);
@@ -2469,7 +2479,7 @@ function finishOnboarding(ov) {
 
 async function init() {
   ensureProfiles(); loadProfileState();
-  buildMenus(); applyTheme(); applyFontSize(); updateLangUI(); wireChrome(); updateAvatar(); protectReadingViews();
+  buildMenus(); applyTheme(); applyFontSize(); applyPaper(); updateLangUI(); wireChrome(); updateAvatar(); protectReadingViews();
   try {
     const res = await fetch("data/books.json");
     state.data = await res.json();

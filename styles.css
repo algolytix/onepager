@@ -961,3 +961,71 @@ body{
 .added-item .ar-t{font-size:10.5px; font-weight:500; line-height:1.25; color:var(--ink);
   margin:5px 1px 0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
 .added-item:active{transform:scale(.96)}
+
+/* ================= v74 "real book page" reading skin (day + night) =================
+   Applies ONLY to the two reading surfaces (.dd-body = deep-dive article, .d-read =
+   one-pager reading body). Driven by data-paper on :root — independent of the app theme.
+   Scoped at :root[data-paper] specificity so it wins over the app's dark-theme reading rules.
+   Grain lives on the background layer (below text) so the type stays crisp; S/M/L (--fs) still scales. */
+:root[data-paper="day"]{
+  --pg-bg:#f4ecdd; --pg-ink:#3a3025; --pg-head:#2d251b; --pg-muted:#9a8663; --pg-accent:#6b5a3e;
+  --pg-rule:rgba(120,96,58,.22); --pg-soft:rgba(120,96,58,.09); --pg-inset:rgba(120,96,58,.15);
+}
+:root[data-paper="night"]{
+  --pg-bg:#1c1a17; --pg-ink:#e6ddcf; --pg-head:#f0e9db; --pg-muted:#b6a788; --pg-accent:#cbb98f;
+  --pg-rule:rgba(200,180,140,.18); --pg-soft:rgba(200,180,140,.07); --pg-inset:rgba(0,0,0,.4);
+}
+:root{--pg-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.035'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* the two reading "pages": cream/charcoal sheet + faint grain + soft inset shadow + book margins */
+:root[data-paper] .dd-body,
+:root[data-paper] .d-read{
+  background-color:var(--pg-bg); background-image:var(--pg-grain);
+  color:var(--pg-ink); box-shadow:inset 0 0 40px var(--pg-inset); border-radius:14px;
+}
+:root[data-paper] .dd-body{padding:24px 21px 48px; margin-top:2px}
+:root[data-paper] .d-read{padding:22px 20px 30px; margin-top:8px}
+/* deep-dive text on paper */
+:root[data-paper] .dd-body h2,
+:root[data-paper] .dd-body h4{color:var(--pg-head)}
+:root[data-paper] .dd-body h3{color:var(--pg-accent)}
+:root[data-paper] .dd-body p,
+:root[data-paper] .dd-body li,
+:root[data-paper] .dd-body strong{color:var(--pg-ink)}
+:root[data-paper] .dd-body hr{background:var(--pg-rule)}
+:root[data-paper] .dd-body blockquote{border-left-color:var(--pg-accent); color:var(--pg-ink)}
+:root[data-paper] .dd-body th,
+:root[data-paper] .dd-body td{border-color:var(--pg-rule)}
+:root[data-paper] .dd-body th{background:var(--pg-soft)}
+:root[data-paper] .dd-body code{background:var(--pg-soft); color:var(--pg-head)}
+/* co-credit tinted to a warm title-page palette */
+:root[data-paper] .dd-credit .dd-byline{color:var(--pg-accent)}
+:root[data-paper] .dd-credit .dd-author{color:var(--pg-head)}
+:root[data-paper] .dd-credit .dd-note{color:var(--pg-muted); opacity:1}
+/* one-pager reading body on paper */
+:root[data-paper] .d-read .tagline,
+:root[data-paper] .d-read .overview,
+:root[data-paper] .d-read .idea p,
+:root[data-paper] .d-read .impl li,
+:root[data-paper] .d-read .aside p{color:var(--pg-ink)}
+:root[data-paper] .d-read .idea h4{color:var(--pg-head)}
+:root[data-paper] .d-read .sec-h,
+:root[data-paper] .d-read .aside .sec-h{color:var(--pg-accent)}
+:root[data-paper] .d-read .idea{border-left-color:var(--pg-rule)}
+:root[data-paper] .d-read .big-quote{border-left-color:var(--pg-accent)}
+:root[data-paper] .d-read .big-quote .bq-kick{color:var(--pg-accent)}
+:root[data-paper] .d-read .big-quote .bq-text{color:var(--pg-head)}
+:root[data-paper] .d-read .chip{background:var(--pg-soft); border-color:var(--pg-rule); color:var(--pg-accent)}
+:root[data-paper] .d-read .d-source{background:var(--pg-soft); border-color:var(--pg-rule); color:var(--pg-ink)}
+:root[data-paper] .d-read .d-source .ds-k{color:var(--pg-head)}
+:root[data-paper] .d-read .notice{background:var(--pg-soft); border-color:var(--pg-rule); color:var(--pg-muted)}
+:root[data-paper] .d-read .deeper-btn{background:var(--pg-soft); border-color:var(--pg-rule); color:var(--pg-accent)}
+:root[data-paper] .d-read .dp-quote{border-left-color:var(--pg-accent); background:var(--pg-soft); color:var(--pg-ink)}
+:root[data-paper] .d-read .dp-q{background:var(--pg-soft); color:var(--pg-ink)}
+:root[data-paper] .d-read .dp-q .dq-k,
+:root[data-paper] .d-read .dp-quote cite{color:var(--pg-muted)}
+/* reading day/night toggle (sits in the control rows next to S/M/L + EN/GJ/HI) */
+.paper-toggle{min-width:30px; height:27px; padding:0 7px; border:1px solid var(--line); border-radius:8px;
+  background:var(--bg); color:var(--muted); font-size:14px; line-height:1; cursor:pointer; flex:none}
+.rc-right{display:flex; align-items:center; gap:8px; flex:none}
+.dd-kick{flex:1 1 auto; min-width:0}
+.dd-right{flex-wrap:wrap; justify-content:flex-end}
