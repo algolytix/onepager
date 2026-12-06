@@ -93,6 +93,7 @@
   --bg:#f6f5fb; --surface:#ffffff; --ink:#1a1a2e; --muted:#5d5c72; --line:#e6e5ef;
   --shadow:0 2px 10px rgba(30,25,80,.07);
   --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
 }
 :root[data-theme="dark"]{
   --bg:#0f1020; --surface:#1a1b2e; --ink:#eceaf6; --muted:#a9a7c4; --line:#2a2b44;
@@ -174,7 +175,7 @@ body{
   background:rgba(255,255,255,.16); border:0; color:#fff; font-weight:600; font-size:13px;
   padding:7px 10px; border-radius:10px; cursor:pointer; min-width:40px;
 }
-#langbar{position:sticky; top:56px; z-index:18; display:flex; justify-content:center; background:var(--bg); padding:10px 14px 2px}
+#langbar{position:sticky; top:calc(56px + var(--safe-top)); z-index:18; display:flex; justify-content:center; background:var(--bg); padding:10px 14px 2px}
 .seg{display:inline-flex; align-items:center; gap:4px; border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:4px; box-shadow:var(--shadow)}
 .seg button{border:0; background:transparent; color:var(--muted); font-size:13.5px; font-weight:600; padding:7px 18px; border-radius:999px; cursor:pointer}
 .seg button.on{background:var(--indigo); color:#fff}
@@ -188,7 +189,7 @@ body{
 #searchInput:focus{border-color:var(--indigo)}
 
 .view{padding:14px 14px 40px}
-.foot{text-align:center; color:var(--muted); font-size:11px; padding:0 14px 28px}
+.foot{text-align:center; color:var(--muted); font-size:11px; padding:0 14px calc(28px + var(--safe-bottom))}
 
 .cat{margin:6px 0 22px}
 .cat-h{display:flex; align-items:baseline; gap:8px; margin:0 0 12px}
@@ -397,7 +398,7 @@ body{
 .detail .big{font-size:calc(15px*var(--fs))}
 .detail .verify{font-size:calc(14px*var(--fs))}
 
-.catstrip{position:sticky; top:54px; z-index:18; display:flex; gap:7px; overflow-x:auto;
+.catstrip{position:sticky; top:calc(54px + var(--safe-top)); z-index:18; display:flex; gap:7px; overflow-x:auto;
   -webkit-overflow-scrolling:touch; scrollbar-width:none; background:var(--bg);
   margin:-14px -14px 8px; padding:10px 14px; border-bottom:1px solid var(--line)}
 .catstrip::-webkit-scrollbar{display:none}
@@ -414,7 +415,7 @@ body{
 .catchip.rec.on{background:var(--gold); color:#3a2a00; border-color:var(--gold)}
 
 /* ---- Home redesign (Option C): 3-tab switcher, standing-book shelves, slim idea strip ---- */
-.tabbar{position:sticky; top:54px; z-index:19; display:flex; gap:4px;
+.tabbar{position:sticky; top:calc(54px + var(--safe-top)); z-index:19; display:flex; gap:4px;
   margin:-14px -14px 10px; padding:8px 14px; background:var(--indigo);
   box-shadow:0 2px 8px rgba(30,25,80,.14)}
 .tb-tab{flex:1; border:0; background:transparent; color:rgba(255,255,255,.80);
@@ -896,7 +897,7 @@ body{
 
 /* Reading view wrapper + sticky sub-header */
 .deepdive{margin:-14px -14px 0}            /* bleed to the view edges for the sticky bar */
-.dd-bar{position:sticky; top:54px; z-index:17; background:var(--bg);
+.dd-bar{position:sticky; top:calc(54px + var(--safe-top)); z-index:17; background:var(--bg);
   border-bottom:1px solid var(--line); padding:9px 14px 8px}
 .dd-top{display:flex; align-items:center; justify-content:space-between; gap:10px}
 .dd-kick{font-size:12px; font-weight:600; color:var(--muted); white-space:nowrap; overflow:hidden;
