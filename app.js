@@ -610,7 +610,7 @@ function catChips() {
     b.onclick = onclick;
     return b;
   };
-  strip.appendChild(chip(`${esc(uiL("library"))} <span class="cc-n">${d.count}</span>`,
+  strip.appendChild(chip(`${esc(uiL("library"))} <span class="cc-n">${totalIdeas()}</span>`,
     state.catFilter === null && state.route === "home",
     () => { state.catFilter = null; setBack(false); openSearchBar(false); renderHome(); }));
   for (const cat of d.categories) {
