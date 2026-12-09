@@ -1082,7 +1082,12 @@ function renderSearch() {
 
 function renderBookmarks() {
   state.route = "bookmarks";
-  const books = state.data.books.filter((b) => state.saved.has(b.slug));
+  // Saved spans BOTH owned books and recommendations; owned first, dedupe shared slugs.
+  const seen = new Set();
+  const books = state.data.books.concat(recsList()).filter((b) => {
+    if (!state.saved.has(b.slug) || seen.has(b.slug)) return false;
+    seen.add(b.slug); return true;
+  });
   renderGrid(books, "No saved books yet. Tap the star on a book to save it.");
 }
 
