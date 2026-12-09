@@ -228,6 +228,13 @@ function loadProfileState() {
   state.pid = activeId();
   state.added = new Set(loadLS(pk("added"), []));
   state.saved = new Set(loadLS(pk("saved"), []));
+  // Unify "Add to Library" into "Save": fold any previously-added books into saved,
+  // once per profile, non-destructively, so nothing the user added disappears.
+  if (!loadLS(pk("savedmig"), false)) {
+    state.added.forEach((s) => state.saved.add(s));
+    saveLS(pk("saved"), [...state.saved]);
+    saveLS(pk("savedmig"), true);
+  }
   state.read = new Set(loadLS(pk("read"), []));
   state.recents = loadLS(pk("recents"), []);
   state.readLangs = new Set(loadLS(pk("langs"), []));
@@ -336,9 +343,10 @@ const UI = {
   more:        { en: "more",     gu: "વધુ",       hi: "और" },
   searchBooks: { en: "Search books", gu: "પુસ્તકો શોધો", hi: "पुस्तकें खोजें" },
   myAddedReads:{ en: "My Added Reads", gu: "મેં ઉમેરેલાં પુસ્તકો", hi: "मेरी जोड़ी गई किताबें" },
-  recHint:     { en: "Tap any book to read it now · Add to save it",
-                 gu: "કોઈપણ પુસ્તક પર ટૅપ કરી અત્યારે જ વાંચો · સાચવવા માટે Add કરો",
-                 hi: "किसी भी किताब पर टैप करके अभी पढ़ें · सहेजने के लिए Add करें" },
+  mySaved:     { en: "My Saved Books", gu: "મેં સાચવેલાં પુસ્તકો", hi: "मेरी सहेजी किताबें" },
+  recHint:     { en: "Tap any book to read it now · Save it for later",
+                 gu: "કોઈપણ પુસ્તક પર ટૅપ કરી અત્યારે જ વાંચો · પછી માટે સાચવો",
+                 hi: "किसी भी किताब पर टैप करके अभी पढ़ें · बाद के लिए सहेजें" },
 };
 const uiL = (k) => (UI[k] || {})[state.lang] || (UI[k] || {}).en || k;
 const BIG_LABEL = { en: "The one big thing", gu: "સૌથી મહત્ત્વની વાત", hi: "सबसे ज़रूरी बात" };
@@ -896,18 +904,18 @@ function renderHome() {
 function recCard(b) {
   const el = document.createElement("div");
   el.className = "card rec-card";
-  const inLib = state.added.has(b.slug);
+  const saved = state.saved.has(b.slug);
   const sig = b.signal ? `<span class="rec-sig">${esc(b.signal)}</span>` : "";
   el.innerHTML = `<div class="cover">${coverInner(b)}${sig}</div>
     <div class="c-title">${esc(b.title)}</div>
     <div class="c-auth">${esc(b.author)}</div>
     ${b.because ? `<div class="c-because">${esc(b.because)}</div>` : ""}
-    <button class="addlib ${inLib ? "in" : ""}" data-slug="${esc(b.slug)}">${inLib ? "&#10003; In library" : "&#43; Add to Library"}</button>`;
+    <button class="addlib ${saved ? "in" : ""}" data-slug="${esc(b.slug)}">${saved ? "&#9733; Saved" : "&#9734; Save"}</button>`;
   el.querySelector(".cover").onclick = () => openDetail(b.slug);
   el.querySelector(".c-title").onclick = () => openDetail(b.slug);
   el.querySelector(".addlib").onclick = (e) => {
     e.stopPropagation();
-    toggleAdded(b.slug);
+    toggleSaved(b.slug);
     renderRecs();
   };
   return el;
@@ -916,6 +924,11 @@ function recCard(b) {
 function toggleAdded(slug) {
   if (state.added.has(slug)) state.added.delete(slug); else state.added.add(slug);
   saveAdded();
+}
+
+function toggleSaved(slug) {
+  if (state.saved.has(slug)) state.saved.delete(slug); else state.saved.add(slug);
+  saveSaved();
 }
 
 function renderRecs() {
@@ -932,7 +945,7 @@ function renderRecs() {
     intro.innerHTML = `<div class="ri-spark">&#10022;</div>
       <h2>Recommended to read</h2>
       <p>${recs.length} books worth reading next, hand-picked across ${REC_LANES.filter((c) => recs.some((b) => b.category === c)).length} shelves.
-         Tap <b>&#43; Add to Library</b> to keep any on your list.</p>`;
+         Tap <b>&#9734; Save</b> to keep any on your list.</p>`;
     frag.appendChild(intro);
   }
 
@@ -1234,7 +1247,7 @@ const PRIVACY_T = {
     intro: "OnePager is a free, non-commercial educational app made for families, including children.",
     secs: [
       ["What we collect: Nothing.", "OnePager has no user accounts, no sign-in, no ads, and no analytics or third-party tracking. We do not collect, store, or transmit any personal information about you."],
-      ["On-device storage", "The app saves a few preferences — your chosen language, light or dark theme, and any books you mark with “Add to Library” — only on your own device, using its local storage. This stays on your device and is not sent to us or anyone else. Clearing the app's data removes it."],
+      ["On-device storage", "The app saves a few preferences — your chosen language, light or dark theme, and any books you Save — only on your own device, using its local storage. This stays on your device and is not sent to us or anyone else. Clearing the app's data removes it."],
       ["Fonts & content", "Everything the app needs — book covers, all book data, and the typefaces — is bundled inside the app itself. Nothing is requested from any third party, so simply using OnePager sends nothing anywhere and nothing about you leaves your device."],
       ["Children's privacy", "Because the app collects no personal data, it collects nothing from children or anyone else. It is designed to comply with children's-privacy principles."],
       ["Changes", "If this policy ever changes (for example, if a future version adds analytics), we will update this page and the date above."],
@@ -1247,7 +1260,7 @@ const PRIVACY_T = {
     intro: "OnePager એક મફત, બિન-વ્યાવસાયિક શૈક્ષણિક એપ છે, જે પરિવારો માટે — બાળકો સહિત — બનાવેલી છે.",
     secs: [
       ["અમે શું એકત્ર કરીએ છીએ: કશું જ નહીં.", "OnePager માં કોઈ યુઝર એકાઉન્ટ નથી, સાઇન-ઇન નથી, જાહેરાતો નથી, અને કોઈ analytics કે ત્રીજા-પક્ષનું ટ્રેકિંગ નથી. અમે તમારી કોઈ અંગત માહિતી એકત્ર, સંગ્રહ કે પ્રસારિત કરતા નથી."],
-      ["ઉપકરણ પર સંગ્રહ", "એપ થોડીક પસંદગીઓ સાચવે છે — તમારી ભાષા, આછો કે ઘેરો થીમ, અને “Add to Library” થી માર્ક કરેલાં પુસ્તકો — ફક્ત તમારા જ ઉપકરણ પર, તેના local storage માં. એ તમારા ઉપકરણ પર જ રહે છે, અમને કે બીજા કોઈને મોકલાતું નથી. એપનો ડેટા સાફ કરવાથી એ દૂર થાય છે."],
+      ["ઉપકરણ પર સંગ્રહ", "એપ થોડીક પસંદગીઓ સાચવે છે — તમારી ભાષા, આછો કે ઘેરો થીમ, અને તમે Save કરેલાં પુસ્તકો — ફક્ત તમારા જ ઉપકરણ પર, તેના local storage માં. એ તમારા ઉપકરણ પર જ રહે છે, અમને કે બીજા કોઈને મોકલાતું નથી. એપનો ડેટા સાફ કરવાથી એ દૂર થાય છે."],
       ["ફૉન્ટ અને સામગ્રી", "એપને જે જોઈએ તે બધું — પુસ્તકોના કવર, તમામ પુસ્તક-ડેટા અને ટાઇપફેસ — એપમાં જ બંડલ કરેલું છે. કોઈ ત્રીજા-પક્ષ પાસેથી કશું મંગાવાતું નથી, એટલે OnePager વાપરવાથી ક્યાંય કશું મોકલાતું નથી અને તમારા વિશે કશું તમારા ઉપકરણમાંથી બહાર જતું નથી."],
       ["બાળકોની ગોપનીયતા", "એપ કોઈ અંગત ડેટા એકત્ર કરતી ન હોવાથી, એ બાળકો કે બીજા કોઈ પાસેથી કશું એકત્ર કરતી નથી. બાળ-ગોપનીયતા સિદ્ધાંતોને અનુસરવા માટે ડિઝાઇન કરેલી છે."],
       ["ફેરફારો", "જો આ નીતિ ક્યારેય બદલાય (દા.ત. ભવિષ્યની આવૃત્તિ analytics ઉમેરે), તો અમે આ પાનું અને ઉપરની તારીખ અપડેટ કરીશું."],
@@ -1260,7 +1273,7 @@ const PRIVACY_T = {
     intro: "OnePager एक निःशुल्क, ग़ैर-व्यावसायिक शैक्षिक ऐप है, जो परिवारों के लिए — बच्चों सहित — बनाई गई है।",
     secs: [
       ["हम क्या एकत्र करते हैं: कुछ भी नहीं।", "OnePager में कोई यूज़र अकाउंट नहीं, साइन-इन नहीं, विज्ञापन नहीं, और कोई analytics या तीसरे-पक्ष की ट्रैकिंग नहीं है। हम आपकी कोई भी व्यक्तिगत जानकारी एकत्र, संग्रहित या प्रेषित नहीं करते।"],
-      ["डिवाइस पर संग्रह", "ऐप कुछ प्राथमिकताएँ सहेजता है — आपकी भाषा, हल्का या गहरा थीम, और “Add to Library” से चिह्नित पुस्तकें — केवल आपके ही डिवाइस पर, उसके local storage में। यह आपके डिवाइस पर ही रहता है, हमें या किसी और को नहीं भेजा जाता। ऐप का डेटा साफ़ करने पर यह हट जाता है।"],
+      ["डिवाइस पर संग्रह", "ऐप कुछ प्राथमिकताएँ सहेजता है — आपकी भाषा, हल्का या गहरा थीम, और आपके Save किए हुए पुस्तकें — केवल आपके ही डिवाइस पर, उसके local storage में। यह आपके डिवाइस पर ही रहता है, हमें या किसी और को नहीं भेजा जाता। ऐप का डेटा साफ़ करने पर यह हट जाता है।"],
       ["फ़ॉन्ट और सामग्री", "ऐप को जो कुछ चाहिए — पुस्तकों के कवर, सभी पुस्तक-डेटा और टाइपफ़ेस — सब ऐप में ही बंडल है। किसी तीसरे-पक्ष से कुछ भी नहीं मँगाया जाता, इसलिए OnePager इस्तेमाल करने से कहीं कुछ नहीं भेजा जाता और आपके बारे में कुछ भी आपके डिवाइस से बाहर नहीं जाता।"],
       ["बच्चों की गोपनीयता", "चूँकि ऐप कोई व्यक्तिगत डेटा एकत्र नहीं करता, यह बच्चों या किसी और से कुछ भी एकत्र नहीं करता। बाल-गोपनीयता सिद्धांतों के अनुरूप डिज़ाइन किया गया है।"],
       ["परिवर्तन", "यदि यह नीति कभी बदलती है (उदाहरण के लिए, भविष्य का संस्करण analytics जोड़ता है), तो हम इस पृष्ठ और ऊपर की तारीख़ को अद्यतन करेंगे।"],
@@ -1370,13 +1383,17 @@ function tabHint(key) {
 // "My Added Reads": every book the user has +Added, from ANY lane (owned-looking recs too).
 // The single, consistent home for added books; hidden when nothing is added.
 function addedReadsShelf() {
-  const books = addedRecs();
+  const seen = new Set();
+  const books = state.data.books.concat(recsList()).filter((b) => {
+    if (!state.saved.has(b.slug) || seen.has(b.slug)) return false;
+    seen.add(b.slug); return true;
+  });
   if (!books.length) return null;
   const wrap = document.createElement("div");
   wrap.className = "added-shelf";
   const head = document.createElement("div");
   head.className = "rail-head";
-  head.innerHTML = `${esc(uiL("myAddedReads"))} <span class="ar-n">${books.length}</span>`;
+  head.innerHTML = `${esc(uiL("mySaved"))} <span class="ar-n">${books.length}</span>`;
   wrap.appendChild(head);
   const rail = document.createElement("div");
   rail.className = "added-rail";
@@ -1933,7 +1950,6 @@ function renderDetail() {
 
   const saveOn = state.saved.has(b.slug);
   const isRec = !!b.recommended;
-  const inLib = state.added.has(b.slug);
   const ctxTag = (b.tag === "context" ? `<span class="d-tag">${esc(CONTEXT[lang] || CONTEXT.en)}</span>` : "")
     + (b.badge === "Contested" ? `<span class="d-tag contested">${esc(CONTESTED[lang] || CONTESTED.en)}</span>` : "");
   const srcBlock = b.source ? `<div class="d-source"><span class="ds-k">${esc(lab.src)}</span> ${esc(b.source)}</div>` : "";
@@ -1941,7 +1957,7 @@ function renderDetail() {
   let body;
   if (!c) {
     body = b.recommended
-      ? `<div class="rec-soon"><b>One-pager coming soon.</b> This is a hand-picked recommendation ${b.because ? `— ${esc(b.because)} ` : ""}&mdash; its full trilingual summary is still being written. Tap <b>&#43; Add to Library</b> to keep it on your reading list.</div>`
+      ? `<div class="rec-soon"><b>One-pager coming soon.</b> This is a hand-picked recommendation ${b.because ? `— ${esc(b.because)} ` : ""}&mdash; its full trilingual summary is still being written. Tap <b>&#9734; Save</b> to keep it on your reading list.</div>`
       : `<div class="verify">This title is an obscure or self-published book I couldn't summarize
       from a reliable source. Rather than invent content, it's left for you to verify — check the exact
       title and author, then look it up directly.</div>`;
@@ -2012,15 +2028,12 @@ function renderDetail() {
     ? `<div class="rec-banner">
          <span class="rb-tag">&#10022; Recommended${b.signal ? ` &middot; ${esc(b.signal)}` : ""}</span>
          ${b.because ? `<p class="rb-because">${esc(b.because)}</p>` : ""}
-         <p class="rb-note">Not in your library yet.</p>
+         <p class="rb-note">${saveOn ? "In your saved list." : "Tap Save to keep it on your list."}</p>
        </div>`
     : "";
 
   const shareBtn = c ? `<button class="share-btn" id="shareBtn">&#10148; ${esc(shareL("share"))}</button>` : "";
-  const actions = (isRec
-    ? `<button class="addlib big ${inLib ? "in" : ""}" id="addBtn">${inLib ? "&#10003; In your library" : "&#43; Add to Library"}</button>
-       <button class="save ${saveOn ? "on" : ""}" id="saveBtn">${saveOn ? "&#9733; Saved" : "&#9734; Save"}</button>`
-    : `<button class="save ${saveOn ? "on" : ""}" id="saveBtn">${saveOn ? "&#9733; Saved" : "&#9734; Save"}</button>`) + shareBtn;
+  const actions = `<button class="save ${saveOn ? "on" : ""}" id="saveBtn">${saveOn ? "&#9733; Saved" : "&#9734; Save"}</button>` + shareBtn;
 
   const ddCard = b.dd ? `<button class="dd-entry" id="ddEntry">
       <svg class="dd-ei" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A1.5 1.5 0 0 1 5.5 18H20"/><path d="M8 7h8M8 10.5h6"/></svg>
@@ -2061,8 +2074,6 @@ function renderDetail() {
     if (state.saved.has(b.slug)) state.saved.delete(b.slug); else state.saved.add(b.slug);
     saveSaved(); renderDetail();
   };
-  const ab = $("#addBtn");
-  if (ab) ab.onclick = () => { toggleAdded(b.slug); renderDetail(); };
   const shb = $("#shareBtn");
   if (shb) shb.onclick = () => openShareCard(b);
   const dde = $("#ddEntry");
