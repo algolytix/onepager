@@ -1007,6 +1007,11 @@ function renderIdeaShelf(cat) {
   const tab = state.shelfTab[cat] === "practice" ? "practice" : "ideas";
   const frag = document.createDocumentFragment();
   frag.appendChild(tabBar("ideas"));
+  const back = document.createElement("button");
+  back.className = "lane-back";
+  back.innerHTML = `&#8249; ${esc(uiL("ideas"))}`;
+  back.onclick = () => renderIdeasTab();
+  frag.appendChild(back);
 
   const hero = document.createElement("div");
   hero.className = "sci-hero";
