@@ -1136,8 +1136,8 @@ function contactHref(tag) {
 
 const ABOUT_T = {
   en: {
-    intro: "OnePager is a free, non-commercial reading companion built for one family and shared with love. It distills a personal library of 600+ books into short, trilingual one-pagers (English · ગુજરાતી · हिन्दी) so big ideas are easy to revisit — for grown-ups and kids alike.",
-    inLib: "in library", recommended: "recommended", languages: "languages",
+    intro: "OnePager is a free, non-commercial reading companion built for one family and shared with love. It distills a personal library of 700+ books into short, trilingual one-pagers (English · ગુજરાતી · हिन्दी) so big ideas are easy to revisit — for grown-ups and kids alike.",
+    inLib: "books", recommended: "recommended", languages: "languages",
     createdBy: "Created & curated by", creatorRole: "Creator · Algolytix",
     creditsH: "Credits & sources",
     credits: [
@@ -1151,8 +1151,8 @@ const ABOUT_T = {
     feedbackNote: "Questions or ideas? Tap Send feedback — it opens your mail app. Made with love for family and friends.",
   },
   gu: {
-    intro: "OnePager એક મફત, બિન-વ્યાવસાયિક વાંચન-સાથી છે — એક પરિવાર માટે બનાવેલું અને પ્રેમથી વહેંચેલું. એ 600+ પુસ્તકોની અંગત લાઇબ્રેરીને ટૂંકા, ત્રિભાષી વન-પેજર (English · ગુજરાતી · हिन्दी) માં નિચોવે છે, જેથી મોટા વિચારો ફરી જોવા સરળ બને — મોટેરાં અને બાળકો બંને માટે.",
-    inLib: "લાઇબ્રેરીમાં", recommended: "ભલામણ", languages: "ભાષાઓ",
+    intro: "OnePager એક મફત, બિન-વ્યાવસાયિક વાંચન-સાથી છે — એક પરિવાર માટે બનાવેલું અને પ્રેમથી વહેંચેલું. એ 700+ પુસ્તકોની અંગત લાઇબ્રેરીને ટૂંકા, ત્રિભાષી વન-પેજર (English · ગુજરાતી · हिन्दी) માં નિચોવે છે, જેથી મોટા વિચારો ફરી જોવા સરળ બને — મોટેરાં અને બાળકો બંને માટે.",
+    inLib: "પુસ્તકો", recommended: "ભલામણ", languages: "ભાષાઓ",
     createdBy: "બનાવ્યું અને પસંદ કર્યું", creatorRole: "સર્જક · Algolytix",
     creditsH: "શ્રેય અને સ્રોત",
     credits: [
@@ -1166,8 +1166,8 @@ const ABOUT_T = {
     feedbackNote: "પ્રશ્નો કે વિચારો? પ્રતિસાદ મોકલો પર ટૅપ કરો — એ તમારી મેઇલ એપ ખોલશે. પરિવાર અને મિત્રો માટે પ્રેમથી બનાવ્યું.",
   },
   hi: {
-    intro: "OnePager एक निःशुल्क, ग़ैर-व्यावसायिक पठन-साथी है — एक परिवार के लिए बनाया और प्रेम से साझा किया गया। यह 600+ पुस्तकों की निजी लाइब्रेरी को छोटे, त्रिभाषी वन-पेजर (English · ગુજરાતી · हिन्दी) में समेटता है, ताकि बड़े विचार दोबारा देखना आसान हो — बड़ों और बच्चों दोनों के लिए।",
-    inLib: "लाइब्रेरी में", recommended: "अनुशंसित", languages: "भाषाएँ",
+    intro: "OnePager एक निःशुल्क, ग़ैर-व्यावसायिक पठन-साथी है — एक परिवार के लिए बनाया और प्रेम से साझा किया गया। यह 700+ पुस्तकों की निजी लाइब्रेरी को छोटे, त्रिभाषी वन-पेजर (English · ગુજરાતી · हिन्दी) में समेटता है, ताकि बड़े विचार दोबारा देखना आसान हो — बड़ों और बच्चों दोनों के लिए।",
+    inLib: "किताबें", recommended: "अनुशंसित", languages: "भाषाएँ",
     createdBy: "बनाया और चुना", creatorRole: "निर्माता · Algolytix",
     creditsH: "श्रेय और स्रोत",
     credits: [
@@ -1210,7 +1210,7 @@ function renderAbout() {
     <div class="about-body">
       <p class="${g}">${esc(t.intro)}</p>
       <div class="stats">
-        <div class="stat"><b>${d.count}</b><span class="${g}">${esc(t.inLib)}</span></div>
+        <div class="stat"><b>${totalIdeas()}</b><span class="${g}">${esc(t.inLib)}</span></div>
         <div class="stat"><b>${recsList().length}</b><span class="${g}">${esc(t.recommended)}</span></div>
         <div class="stat"><b>3</b><span class="${g}">${esc(t.languages)}</span></div>
       </div>
@@ -1854,7 +1854,7 @@ function openShareReading() {
 // ---- Shareable hash deep-links (#/<slug> and #/<slug>/deepdive) ----
 // Hash routing works on the static GitHub Pages host with no server config.
 const APP_ORIGIN = "https://algolytix.us/onepager/";
-// Prefer the short deep-dive slug (e.g. "atomic-habits") for the 40 flagships — prettier, shareable;
+// Prefer the short deep-dive slug (e.g. "atomic-habits") for the flagships — prettier, shareable;
 // fall back to the canonical book slug for everything else.
 function bookSlugForUrl(b) { return (b && b.dd) ? b.dd : (b ? b.slug : ""); }
 function bookURL(b) { return APP_ORIGIN + "#/" + bookSlugForUrl(b); }
@@ -2093,7 +2093,7 @@ function renderDetail() {
 }
 
 // ---------- Deep Dive (3rd tier): bundled, trilingual long-form, fully offline ----------
-// The 40 flagship books carry b.dd = <slug>; content lives in the bundled data/deepdives.json.
+// Flagship books carry b.dd = <slug>; content lives in the bundled data/deepdives.json.
 function loadDeepDives() {
   if (state._dd) return Promise.resolve(state._dd);
   if (state._ddP) return state._ddP;
@@ -2443,19 +2443,19 @@ function hideSplash() {
 const ONB_T = {
   en: {
     slides: [
-      { t: "Welcome to OnePager", b: "A trilingual reading digest — 600+ great books, each distilled to a single page you can finish in minutes." },
+      { t: "Welcome to OnePager", b: "A trilingual reading digest — 700+ great books, each distilled to a single page you can finish in minutes." },
       { t: "Three languages", b: "English · ગુજરાતી · हिन्दी. Read any book in any of them, and switch anytime with the globe." },
       { t: "Make it yours", b: "Create your profile — just a name and a colour. Your reading, streak and saved books stay on this device, private to you." },
     ], skip: "Skip", next: "Next", getStarted: "Get started", replay: "Replay intro" },
   gu: {
     slides: [
-      { t: "OnePager માં આપનું સ્વાગત છે", b: "એક ત્રિભાષી વાંચન-સાર — 600+ ઉત્તમ પુસ્તકો, દરેક એક જ પાનામાં નિચોવેલું જે થોડી મિનિટોમાં પૂરું થાય." },
+      { t: "OnePager માં આપનું સ્વાગત છે", b: "એક ત્રિભાષી વાંચન-સાર — 700+ ઉત્તમ પુસ્તકો, દરેક એક જ પાનામાં નિચોવેલું જે થોડી મિનિટોમાં પૂરું થાય." },
       { t: "ત્રણ ભાષાઓ", b: "English · ગુજરાતી · हिन्दी. કોઈ પણ પુસ્તક કોઈ પણ ભાષામાં વાંચો, અને ગ્લોબથી ગમે ત્યારે બદલો." },
       { t: "એને તમારું બનાવો", b: "તમારી પ્રોફાઇલ બનાવો — ફક્ત એક નામ અને રંગ. તમારું વાંચન, શૃંખલા અને સાચવેલાં પુસ્તકો આ ઉપકરણ પર જ, ફક્ત તમારા માટે રહે છે." },
     ], skip: "છોડો", next: "આગળ", getStarted: "શરૂ કરો", replay: "ઇન્ટ્રો ફરી જુઓ" },
   hi: {
     slides: [
-      { t: "OnePager में आपका स्वागत है", b: "एक त्रिभाषी पठन-सार — 600+ बेहतरीन पुस्तकें, हर एक एक ही पन्ने में समेटी गई जो कुछ मिनटों में पूरी हो." },
+      { t: "OnePager में आपका स्वागत है", b: "एक त्रिभाषी पठन-सार — 700+ बेहतरीन पुस्तकें, हर एक एक ही पन्ने में समेटी गई जो कुछ मिनटों में पूरी हो." },
       { t: "तीन भाषाएँ", b: "English · ગુજરાતી · हिन्दी. कोई भी पुस्तक किसी भी भाषा में पढ़ें, और ग्लोब से कभी भी बदलें." },
       { t: "इसे अपना बनाएँ", b: "अपनी प्रोफ़ाइल बनाएँ — बस एक नाम और एक रंग. आपका पठन, श्रृंखला और सहेजी पुस्तकें इसी डिवाइस पर, केवल आपके लिए रहती हैं." },
     ], skip: "छोड़ें", next: "आगे", getStarted: "शुरू करें", replay: "इंट्रो फिर देखें" },
