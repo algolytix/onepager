@@ -1,7 +1,7 @@
 {
   "name": "OnePager",
   "short_name": "OnePager",
-  "description": "100+ books, one page each — in English and Gujarati.",
+  "description": "700+ books, one page each — in English, Gujarati and Hindi.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
