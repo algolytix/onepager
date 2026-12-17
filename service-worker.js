@@ -1,11 +1,11 @@
-const CACHE = "onepager-v104";
+const CACHE = "onepager-v105";
 // Deep-dive bundle (3rd tier). Precached best-effort (not in the atomic CORE) so a slow/failed
 // fetch never breaks install; cache-first then serves it with no live network when a deep dive opens.
 const EXTRA = ["./data/deepdives.json"];
 const CORE = [
   "./", "./index.html", "./styles.css", "./app.js", "./cap-notify.js",
-  "./manifest.webmanifest", "./data/books.json", "./icons/icon-512.jpg",
-  "./icons/algolytix-falcon-white.svg", "./icons/algolytix-falcon.svg",
+  "./manifest.webmanifest", "./data/books.json", "./icons/icon-512.png", "./icons/icon-192.png",
+  "./icons/onepager-mark-white.svg", "./icons/onepager-mark.svg",
   // self-hosted fonts (bundled; no third-party requests)
   "./fonts/noto-serif-400-latin.woff2", "./fonts/noto-serif-600-latin.woff2",
   "./fonts/noto-serif-400-italic-latin.woff2",

@@ -85,7 +85,7 @@ const IDEA_SHELVES = [
     moreShelf: null, deepSchema: DEEP_PHIL,
   },
   {
-    cat: MYS_CAT, sub: "living wisdom, in their own words", icon: "&#128330;",
+    cat: MYS_CAT, sub: "living wisdom, in their own words", icon: "&#10024;",
     single: true, deepSchema: DEEP_MYS,
     ideasIntro: (n) => `${n} teachers and their core books. Open a card, then tap “Go deeper” for the practice, an honest critique, and a practice to try.`,
     banner: "Living teachers and mystics — their ideas and practices, in their own words. This is spiritual teaching, not academic philosophy: take what speaks to you, question the rest.",
@@ -120,7 +120,7 @@ function ideaShelf(cat) { return IDEA_SHELVES.find((s) => s.cat === cat); }
 const SHELF_SPINES = [
   { cat: SCI_CAT,  label: "Science of Selling",        icon: "&#128300;", color: "#1f8a8a", kind: "idea" },
   { cat: PHIL_CAT, label: "Big Ideas in Philosophy",   icon: "&#127963;", color: "#4b3fd6", kind: "idea" },
-  { cat: MYS_CAT,  label: "Mystics & Modern Teachers", icon: "&#128330;", color: "#3a2a6b", kind: "idea" },
+  { cat: MYS_CAT,  label: "Mystics & Modern Teachers", icon: "&#10024;", color: "#3a2a6b", kind: "idea" },
   { cat: SOM_CAT,  label: "Science of the Mind",       icon: "&#129504;", color: "#2b74c9", kind: "idea" },
 ];
 function spineAvail(s) {
@@ -507,7 +507,7 @@ async function enableReminder(lang, close) {
   const body = it ? (it.text.length > 140 ? it.text.slice(0, 137) + "…" : it.text) : "";
   try {
     const reg = navigator.serviceWorker && await navigator.serviceWorker.ready;
-    if (reg && reg.showNotification) reg.showNotification(title, { body, tag: "idea-of-day", icon: "icons/icon-512.jpg", badge: "icons/icon-512.jpg", lang });
+    if (reg && reg.showNotification) reg.showNotification(title, { body, tag: "idea-of-day", icon: "icons/icon-512.png", badge: "icons/icon-512.png", lang });
     else new Notification(title, { body, lang });
   } catch (e) { try { new Notification(title, { body }); } catch (_) {} }
   if (close) close();
@@ -547,7 +547,7 @@ function tileAngle(b) {
 //  D = a real book with no cover (falcon rising from the base, title + author, no number).
 function tile(b) {
   const bg = `background:linear-gradient(${tileAngle(b)}deg,#5b4be3,#4b3fd6 60%,#4335c4)`;
-  const falcon = `<img class="tl-falc" src="icons/algolytix-falcon-white.svg" alt="" aria-hidden="true">`;
+  const falcon = `<img class="tl-falc" src="icons/onepager-mark-white.svg" alt="" aria-hidden="true">`;
   const research = b.category === SCI_CAT || !!b.source;
   if (research) {
     return `<div class="tile tl-b" style="${bg}">${falcon}
@@ -1117,8 +1117,8 @@ function feedbackHref() {
   return `mailto:${PUBLIC_CONTACT}?subject=${subj}&body=${body}`;
 }
 function falconImg(cls) {
-  return `<img class="falcon falcon-l${cls ? " " + cls : ""}" src="icons/algolytix-falcon.svg" alt="" aria-hidden="true">
-    <img class="falcon falcon-d${cls ? " " + cls : ""}" src="icons/algolytix-falcon-white.svg" alt="" aria-hidden="true">`;
+  return `<img class="falcon falcon-l${cls ? " " + cls : ""}" src="icons/onepager-mark.svg" alt="" aria-hidden="true">
+    <img class="falcon falcon-d${cls ? " " + cls : ""}" src="icons/onepager-mark-white.svg" alt="" aria-hidden="true">`;
 }
 
 // ---- Legal / credits / privacy copy (trilingual). EN is the authoritative/legal version. ----
@@ -1136,7 +1136,7 @@ function contactHref(tag) {
 
 const ABOUT_T = {
   en: {
-    intro: "OnePager is a free, non-commercial reading companion built for one family and shared with love. It distills a personal library of 700+ books into short, trilingual one-pagers (English · ગુજરાતી · हिन्दी) so big ideas are easy to revisit — for grown-ups and kids alike.",
+    intro: "OnePager is a free, non-commercial reading companion built for one family and shared with love. It distills a personal library of 700+ books into short, trilingual one-pagers (English · ગુજરાતી · हिन्दी) so big ideas are easy to revisit — for curious readers, teens and up.",
     inLib: "books", recommended: "recommended", languages: "languages",
     createdBy: "Created & curated by", creatorRole: "Creator · Algolytix",
     creditsH: "Credits & sources",
@@ -1151,7 +1151,7 @@ const ABOUT_T = {
     feedbackNote: "Questions or ideas? Tap Send feedback — it opens your mail app. Made with love for family and friends.",
   },
   gu: {
-    intro: "OnePager એક મફત, બિન-વ્યાવસાયિક વાંચન-સાથી છે — એક પરિવાર માટે બનાવેલું અને પ્રેમથી વહેંચેલું. એ 700+ પુસ્તકોની અંગત લાઇબ્રેરીને ટૂંકા, ત્રિભાષી વન-પેજર (English · ગુજરાતી · हिन्दी) માં નિચોવે છે, જેથી મોટા વિચારો ફરી જોવા સરળ બને — મોટેરાં અને બાળકો બંને માટે.",
+    intro: "OnePager એક મફત, બિન-વ્યાવસાયિક વાંચન-સાથી છે — એક પરિવાર માટે બનાવેલું અને પ્રેમથી વહેંચેલું. એ 700+ પુસ્તકોની અંગત લાઇબ્રેરીને ટૂંકા, ત્રિભાષી વન-પેજર (English · ગુજરાતી · हिन्दी) માં નિચોવે છે, જેથી મોટા વિચારો ફરી જોવા સરળ બને — કિશોરો અને મોટેરાં, બધા જિજ્ઞાસુ વાચકો માટે.",
     inLib: "પુસ્તકો", recommended: "ભલામણ", languages: "ભાષાઓ",
     createdBy: "બનાવ્યું અને પસંદ કર્યું", creatorRole: "સર્જક · Algolytix",
     creditsH: "શ્રેય અને સ્રોત",
@@ -1166,7 +1166,7 @@ const ABOUT_T = {
     feedbackNote: "પ્રશ્નો કે વિચારો? પ્રતિસાદ મોકલો પર ટૅપ કરો — એ તમારી મેઇલ એપ ખોલશે. પરિવાર અને મિત્રો માટે પ્રેમથી બનાવ્યું.",
   },
   hi: {
-    intro: "OnePager एक निःशुल्क, ग़ैर-व्यावसायिक पठन-साथी है — एक परिवार के लिए बनाया और प्रेम से साझा किया गया। यह 700+ पुस्तकों की निजी लाइब्रेरी को छोटे, त्रिभाषी वन-पेजर (English · ગુજરાતી · हिन्दी) में समेटता है, ताकि बड़े विचार दोबारा देखना आसान हो — बड़ों और बच्चों दोनों के लिए।",
+    intro: "OnePager एक निःशुल्क, ग़ैर-व्यावसायिक पठन-साथी है — एक परिवार के लिए बनाया और प्रेम से साझा किया गया। यह 700+ पुस्तकों की निजी लाइब्रेरी को छोटे, त्रिभाषी वन-पेजर (English · ગુજરાતી · हिन्दी) में समेटता है, ताकि बड़े विचार दोबारा देखना आसान हो — किशोरों और बड़ों, सभी जिज्ञासु पाठकों के लिए।",
     inLib: "किताबें", recommended: "अनुशंसित", languages: "भाषाएँ",
     createdBy: "बनाया और चुना", creatorRole: "निर्माता · Algolytix",
     creditsH: "श्रेय और स्रोत",
@@ -1203,7 +1203,7 @@ function renderAbout() {
   const initials = CREATOR_NAME.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
   view.innerHTML = `<div class="about">
     <div class="about-hero">
-      <div class="ah-tile"><img src="icons/algolytix-falcon-white.svg" alt=""></div>
+      <div class="ah-tile"><img src="icons/onepager-mark-white.svg" alt=""></div>
       <h2>OnePager</h2>
       <div class="ah-by">by Algolytix</div>
     </div>
@@ -1249,12 +1249,12 @@ function renderAbout() {
 const PRIVACY_T = {
   en: {
     title: "Privacy Policy", updated: "Last updated: " + PRIVACY_UPDATED,
-    intro: "OnePager is a free, non-commercial educational app made for families, including children.",
+    intro: "OnePager is a free, non-commercial educational app for readers aged 13 and up.",
     secs: [
       ["What we collect: Nothing.", "OnePager has no user accounts, no sign-in, no ads, and no analytics or third-party tracking. We do not collect, store, or transmit any personal information about you."],
       ["On-device storage", "The app saves a few preferences — your chosen language, light or dark theme, and any books you Save — only on your own device, using its local storage. This stays on your device and is not sent to us or anyone else. Clearing the app's data removes it."],
       ["Fonts & content", "Everything the app needs — book covers, all book data, and the typefaces — is bundled inside the app itself. Nothing is requested from any third party, so simply using OnePager sends nothing anywhere and nothing about you leaves your device."],
-      ["Children's privacy", "Because the app collects no personal data, it collects nothing from children or anyone else. It is designed to comply with children's-privacy principles."],
+      ["Children's privacy", "OnePager is not directed to children under 13. Because the app collects no personal data, it collects nothing from children or anyone else."],
       ["Changes", "If this policy ever changes (for example, if a future version adds analytics), we will update this page and the date above."],
     ],
     contactH: "Contact",
@@ -1262,12 +1262,12 @@ const PRIVACY_T = {
   },
   gu: {
     title: "ગોપનીયતા નીતિ", updated: "છેલ્લે અપડેટ: " + PRIVACY_UPDATED,
-    intro: "OnePager એક મફત, બિન-વ્યાવસાયિક શૈક્ષણિક એપ છે, જે પરિવારો માટે — બાળકો સહિત — બનાવેલી છે.",
+    intro: "OnePager એક મફત, બિન-વ્યાવસાયિક શૈક્ષણિક એપ છે, જે 13 વર્ષ અને તેથી વધુ ઉંમરના વાચકો માટે છે.",
     secs: [
       ["અમે શું એકત્ર કરીએ છીએ: કશું જ નહીં.", "OnePager માં કોઈ યુઝર એકાઉન્ટ નથી, સાઇન-ઇન નથી, જાહેરાતો નથી, અને કોઈ analytics કે ત્રીજા-પક્ષનું ટ્રેકિંગ નથી. અમે તમારી કોઈ અંગત માહિતી એકત્ર, સંગ્રહ કે પ્રસારિત કરતા નથી."],
       ["ઉપકરણ પર સંગ્રહ", "એપ થોડીક પસંદગીઓ સાચવે છે — તમારી ભાષા, આછો કે ઘેરો થીમ, અને તમે Save કરેલાં પુસ્તકો — ફક્ત તમારા જ ઉપકરણ પર, તેના local storage માં. એ તમારા ઉપકરણ પર જ રહે છે, અમને કે બીજા કોઈને મોકલાતું નથી. એપનો ડેટા સાફ કરવાથી એ દૂર થાય છે."],
       ["ફૉન્ટ અને સામગ્રી", "એપને જે જોઈએ તે બધું — પુસ્તકોના કવર, તમામ પુસ્તક-ડેટા અને ટાઇપફેસ — એપમાં જ બંડલ કરેલું છે. કોઈ ત્રીજા-પક્ષ પાસેથી કશું મંગાવાતું નથી, એટલે OnePager વાપરવાથી ક્યાંય કશું મોકલાતું નથી અને તમારા વિશે કશું તમારા ઉપકરણમાંથી બહાર જતું નથી."],
-      ["બાળકોની ગોપનીયતા", "એપ કોઈ અંગત ડેટા એકત્ર કરતી ન હોવાથી, એ બાળકો કે બીજા કોઈ પાસેથી કશું એકત્ર કરતી નથી. બાળ-ગોપનીયતા સિદ્ધાંતોને અનુસરવા માટે ડિઝાઇન કરેલી છે."],
+      ["બાળકોની ગોપનીયતા", "OnePager 13 વર્ષથી ઓછી ઉંમરનાં બાળકો માટે નથી. એપ કોઈ અંગત ડેટા એકત્ર કરતી ન હોવાથી, એ બાળકો કે બીજા કોઈ પાસેથી કશું એકત્ર કરતી નથી."],
       ["ફેરફારો", "જો આ નીતિ ક્યારેય બદલાય (દા.ત. ભવિષ્યની આવૃત્તિ analytics ઉમેરે), તો અમે આ પાનું અને ઉપરની તારીખ અપડેટ કરીશું."],
     ],
     contactH: "સંપર્ક",
@@ -1275,12 +1275,12 @@ const PRIVACY_T = {
   },
   hi: {
     title: "गोपनीयता नीति", updated: "अंतिम अद्यतन: " + PRIVACY_UPDATED,
-    intro: "OnePager एक निःशुल्क, ग़ैर-व्यावसायिक शैक्षिक ऐप है, जो परिवारों के लिए — बच्चों सहित — बनाई गई है।",
+    intro: "OnePager एक निःशुल्क, ग़ैर-व्यावसायिक शैक्षिक ऐप है, जो 13 वर्ष और उससे अधिक उम्र के पाठकों के लिए है।",
     secs: [
       ["हम क्या एकत्र करते हैं: कुछ भी नहीं।", "OnePager में कोई यूज़र अकाउंट नहीं, साइन-इन नहीं, विज्ञापन नहीं, और कोई analytics या तीसरे-पक्ष की ट्रैकिंग नहीं है। हम आपकी कोई भी व्यक्तिगत जानकारी एकत्र, संग्रहित या प्रेषित नहीं करते।"],
       ["डिवाइस पर संग्रह", "ऐप कुछ प्राथमिकताएँ सहेजता है — आपकी भाषा, हल्का या गहरा थीम, और आपके Save किए हुए पुस्तकें — केवल आपके ही डिवाइस पर, उसके local storage में। यह आपके डिवाइस पर ही रहता है, हमें या किसी और को नहीं भेजा जाता। ऐप का डेटा साफ़ करने पर यह हट जाता है।"],
       ["फ़ॉन्ट और सामग्री", "ऐप को जो कुछ चाहिए — पुस्तकों के कवर, सभी पुस्तक-डेटा और टाइपफ़ेस — सब ऐप में ही बंडल है। किसी तीसरे-पक्ष से कुछ भी नहीं मँगाया जाता, इसलिए OnePager इस्तेमाल करने से कहीं कुछ नहीं भेजा जाता और आपके बारे में कुछ भी आपके डिवाइस से बाहर नहीं जाता।"],
-      ["बच्चों की गोपनीयता", "चूँकि ऐप कोई व्यक्तिगत डेटा एकत्र नहीं करता, यह बच्चों या किसी और से कुछ भी एकत्र नहीं करता। बाल-गोपनीयता सिद्धांतों के अनुरूप डिज़ाइन किया गया है।"],
+      ["बच्चों की गोपनीयता", "OnePager 13 वर्ष से कम उम्र के बच्चों के लिए नहीं है। चूँकि ऐप कोई व्यक्तिगत डेटा एकत्र नहीं करता, यह बच्चों या किसी और से कुछ भी एकत्र नहीं करता।"],
       ["परिवर्तन", "यदि यह नीति कभी बदलती है (उदाहरण के लिए, भविष्य का संस्करण analytics जोड़ता है), तो हम इस पृष्ठ और ऊपर की तारीख़ को अद्यतन करेंगे।"],
     ],
     contactH: "संपर्क",
@@ -1666,7 +1666,7 @@ async function buildShareCanvas(o) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   const fam = serifFam(o.lang);
   try { await Promise.all([document.fonts.load(`600 60px ${fam}`), document.fonts.load(`700 42px ${fam}`), document.fonts.load(`700 40px 'Noto Serif'`)]); } catch (e) {}
-  try { const f = await loadImg("icons/algolytix-falcon-white.svg"); ctx.globalAlpha = 0.07; ctx.drawImage(f, W / 2 - 360, H - 640, 720, 720); ctx.globalAlpha = 1; } catch (e) {}
+  try { const f = await loadImg("icons/onepager-mark-white.svg"); ctx.globalAlpha = 0.07; ctx.drawImage(f, W / 2 - 360, H - 567, 720, 574); ctx.globalAlpha = 1; } catch (e) {}
   ctx.textAlign = "left"; ctx.fillStyle = "rgba(255,255,255,.95)";
   ctx.font = "700 40px 'Noto Serif'"; ctx.fillText("OnePager", 80, 112);
   ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 2;
@@ -2461,7 +2461,7 @@ const ONB_T = {
     ], skip: "छोड़ें", next: "आगे", getStarted: "शुरू करें", replay: "इंट्रो फिर देखें" },
 };
 function onbArt(i) {
-  if (i === 0) return `<img class="onb-falcon" src="icons/algolytix-falcon-white.svg" alt="">`;
+  if (i === 0) return `<img class="onb-falcon" src="icons/onepager-mark-white.svg" alt="">`;
   if (i === 1) return `<div class="onb-globe">&#127760;</div><div class="onb-langs">English &middot; ગુજરાતી &middot; हिन्दी</div>`;
   return `<div class="onb-avs"><span style="background:#4b3fd6">A</span><span style="background:#1f8a8a">&#43;</span></div>`;
 }
